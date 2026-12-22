@@ -1,0 +1,97 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NodeTimings",
+  "type": "object",
+  "required": [
+    "cues",
+    "duration_ms",
+    "lang",
+    "mode",
+    "node_id",
+    "schema_version",
+    "stop_id"
+  ],
+  "properties": {
+    "cues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/CueTiming"
+      }
+    },
+    "duration_ms": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "generator": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lang": {
+      "$ref": "#/definitions/Lang"
+    },
+    "license": {
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "$ref": "#/definitions/TimingsMode"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "stop_id": {
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "CueTiming": {
+      "type": "object",
+      "required": [
+        "end_ms",
+        "id",
+        "start_ms"
+      ],
+      "properties": {
+        "end_ms": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "id": {
+          "type": "string"
+        },
+        "start_ms": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      }
+    },
+    "Lang": {
+      "type": "string",
+      "enum": [
+        "cs",
+        "en"
+      ]
+    },
+    "TimingsMode": {
+      "type": "string",
+      "enum": [
+        "timed_transcript",
+        "tts_audio"
+      ]
+    }
+  }
+}

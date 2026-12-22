@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SeedEventsFile",
+  "type": "object",
+  "required": [
+    "events",
+    "schema_version"
+  ],
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SeedEvent"
+      }
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    }
+  },
+  "definitions": {
+    "LocalizedText": {
+      "type": "object",
+      "required": [
+        "cs",
+        "en"
+      ],
+      "properties": {
+        "cs": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    },
+    "SeedEvent": {
+      "type": "object",
+      "required": [
+        "category",
+        "description",
+        "external_uid",
+        "start_at",
+        "title",
+        "venue"
+      ],
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "end_at": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "external_uid": {
+          "type": "string"
+        },
+        "start_at": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "url": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "venue": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

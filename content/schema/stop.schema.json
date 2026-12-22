@@ -1,0 +1,594 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StopGraph",
+  "type": "object",
+  "required": [
+    "citations",
+    "default_era_id",
+    "entry_node_id",
+    "estimated_duration_sec",
+    "map_anchor",
+    "nodes",
+    "schema_version",
+    "stop_id",
+    "summary",
+    "title"
+  ],
+  "properties": {
+    "citations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Citation"
+      }
+    },
+    "default_era_id": {
+      "type": "string"
+    },
+    "entry_node_id": {
+      "type": "string"
+    },
+    "estimated_duration_sec": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "map_anchor": {
+      "$ref": "#/definitions/MapAnchor"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/StoryNode"
+      }
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "stop_id": {
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/definitions/LocalizedText"
+    },
+    "title": {
+      "$ref": "#/definitions/LocalizedText"
+    }
+  },
+  "definitions": {
+    "AudioTrack": {
+      "type": "object",
+      "required": [
+        "timings"
+      ],
+      "properties": {
+        "aac": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opus": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timings": {
+          "type": "string"
+        }
+      }
+    },
+    "BranchChoice": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "target_node_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "target_node_id": {
+          "type": "string"
+        }
+      }
+    },
+    "CameraTarget": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "zoom"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        },
+        "zoom": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "Citation": {
+      "type": "object",
+      "required": [
+        "id",
+        "license",
+        "publisher",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year": {
+          "default": null,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "minimum": 0.0
+        }
+      }
+    },
+    "Hotspot": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "at_cue_id",
+            "body",
+            "id",
+            "kind",
+            "label"
+          ],
+          "properties": {
+            "at_cue_id": {
+              "type": "string"
+            },
+            "body": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "citation_ids": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "callout"
+              ]
+            },
+            "label": {
+              "$ref": "#/definitions/LocalizedText"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "after_asset",
+            "after_label",
+            "at_cue_id",
+            "attribution",
+            "before_asset",
+            "before_label",
+            "id",
+            "kind",
+            "label",
+            "license"
+          ],
+          "properties": {
+            "after_asset": {
+              "type": "string"
+            },
+            "after_label": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "at_cue_id": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "before_asset": {
+              "type": "string"
+            },
+            "before_label": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "citation_ids": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "then_now"
+              ]
+            },
+            "label": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "license": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "at_cue_id",
+            "attribution",
+            "description",
+            "id",
+            "kind",
+            "label",
+            "license",
+            "svg_asset"
+          ],
+          "properties": {
+            "at_cue_id": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "citation_ids": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "cutaway"
+              ]
+            },
+            "label": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "license": {
+              "type": "string"
+            },
+            "svg_asset": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "at_cue_id",
+            "attribution",
+            "description",
+            "id",
+            "kind",
+            "label",
+            "license",
+            "poster_asset",
+            "provider"
+          ],
+          "properties": {
+            "at_cue_id": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            },
+            "citation_ids": {
+              "default": [],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "embed_url": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "glb_asset": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "model_3d"
+              ]
+            },
+            "label": {
+              "$ref": "#/definitions/LocalizedText"
+            },
+            "license": {
+              "type": "string"
+            },
+            "poster_asset": {
+              "type": "string"
+            },
+            "provider": {
+              "$ref": "#/definitions/Model3dProvider"
+            },
+            "source_url": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "LocalizedAudio": {
+      "type": "object",
+      "required": [
+        "cs",
+        "en"
+      ],
+      "properties": {
+        "cs": {
+          "$ref": "#/definitions/AudioTrack"
+        },
+        "en": {
+          "$ref": "#/definitions/AudioTrack"
+        }
+      }
+    },
+    "LocalizedText": {
+      "type": "object",
+      "required": [
+        "cs",
+        "en"
+      ],
+      "properties": {
+        "cs": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    },
+    "MapAnchor": {
+      "type": "object",
+      "required": [
+        "default_zoom",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "default_zoom": {
+          "type": "number",
+          "format": "double"
+        },
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "MapKeyframe": {
+      "type": "object",
+      "required": [
+        "at_cue_id",
+        "camera",
+        "era_blend",
+        "era_id",
+        "transition_ms"
+      ],
+      "properties": {
+        "at_cue_id": {
+          "type": "string"
+        },
+        "camera": {
+          "$ref": "#/definitions/CameraTarget"
+        },
+        "era_blend": {
+          "type": "number",
+          "format": "double"
+        },
+        "era_id": {
+          "type": "string"
+        },
+        "transition_ms": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "Model3dProvider": {
+      "type": "string",
+      "enum": [
+        "sketchfab",
+        "glb"
+      ]
+    },
+    "OptionalLocalizedText": {
+      "type": "object",
+      "properties": {
+        "cs": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "en": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "StoryCue": {
+      "type": "object",
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "citation_ids": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "search_terms": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "tts_text": {
+          "default": {
+            "cs": null,
+            "en": null
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/OptionalLocalizedText"
+            }
+          ]
+        }
+      }
+    },
+    "StoryNode": {
+      "type": "object",
+      "required": [
+        "audio",
+        "cues",
+        "id",
+        "keyframes",
+        "title"
+      ],
+      "properties": {
+        "ambient_gain": {
+          "default": 0.18,
+          "type": "number",
+          "format": "double"
+        },
+        "ambient_track_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audio": {
+          "$ref": "#/definitions/LocalizedAudio"
+        },
+        "choices": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BranchChoice"
+          }
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StoryCue"
+          }
+        },
+        "hotspots": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Hotspot"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MapKeyframe"
+          }
+        },
+        "title": {
+          "$ref": "#/definitions/LocalizedText"
+        }
+      }
+    }
+  }
+}

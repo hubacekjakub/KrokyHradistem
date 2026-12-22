@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KnowledgeFile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "snippets"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "snippets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/KnowledgeSnippet"
+      }
+    }
+  },
+  "definitions": {
+    "KnowledgeSnippet": {
+      "type": "object",
+      "required": [
+        "cue_id",
+        "excerpt",
+        "id",
+        "node_id",
+        "stop_id",
+        "title"
+      ],
+      "properties": {
+        "citation_ids": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cue_id": {
+          "type": "string"
+        },
+        "excerpt": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "search_terms": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stop_id": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/definitions/LocalizedText"
+        }
+      }
+    },
+    "LocalizedText": {
+      "type": "object",
+      "required": [
+        "cs",
+        "en"
+      ],
+      "properties": {
+        "cs": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

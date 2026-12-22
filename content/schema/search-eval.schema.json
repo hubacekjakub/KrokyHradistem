@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SearchEvalFile",
+  "type": "object",
+  "required": [
+    "cases",
+    "schema_version"
+  ],
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SearchEvalCase"
+      }
+    },
+    "schema_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    }
+  },
+  "definitions": {
+    "Lang": {
+      "type": "string",
+      "enum": [
+        "cs",
+        "en"
+      ]
+    },
+    "SearchEvalCase": {
+      "type": "object",
+      "required": [
+        "expected_node_id",
+        "expected_stop_id",
+        "id",
+        "lang",
+        "query"
+      ],
+      "properties": {
+        "expected_cue_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_node_id": {
+          "type": "string"
+        },
+        "expected_stop_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lang": {
+          "$ref": "#/definitions/Lang"
+        },
+        "query": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

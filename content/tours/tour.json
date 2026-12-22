@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "tour_id": "kroky-hradistem-mvp",
+  "title": {
+    "cs": "Kroky Hradištěm",
+    "en": "Steps Through Hradiště"
+  },
+  "default_era_id": "era_1720",
+  "eras": [
+    {
+      "id": "era_1257",
+      "year": 1257,
+      "label": {
+        "cs": "Královský ostrov 1257",
+        "en": "Royal Island 1257"
+      },
+      "layer_asset": "maps/uh-1257.svg"
+    },
+    {
+      "id": "era_1720",
+      "year": 1720,
+      "label": {
+        "cs": "Barokní pevnost ~1720",
+        "en": "Baroque Fortress ~1720"
+      },
+      "layer_asset": "maps/uh-1720.svg"
+    },
+    {
+      "id": "era_1900",
+      "year": 1900,
+      "label": {
+        "cs": "20. století",
+        "en": "20th Century"
+      },
+      "layer_asset": "maps/uh-1900.svg"
+    },
+    {
+      "id": "era_today",
+      "year": 2026,
+      "label": {
+        "cs": "Dnes",
+        "en": "Today"
+      },
+      "layer_asset": "maps/uh-today.svg"
+    }
+  ],
+  "route_presets": [
+    {
+      "id": "highlights-city-center",
+      "label": {
+        "cs": "Historické centrum ~1720 (Start)",
+        "en": "Historic Center ~1720 (Start)"
+      },
+      "stop_ids": ["city-center"]
+    },
+    {
+      "id": "fortress-to-festivals",
+      "label": {
+        "cs": "Od bastionů k festivalům",
+        "en": "From Bastions to Festivals"
+      },
+      "stop_ids": ["city-center"]
+    }
+  ],
+  "stops": [
+    {
+      "id": "city-center",
+      "file": "stops/city-center.json",
+      "order": 1,
+      "is_vertical_slice": true
+    }
+  ]
+}

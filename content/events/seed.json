@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "external_uid": "seed-hradistske-vanoce-2026",
+      "title": {
+        "cs": "Hradišťské Vánoce & jarmark",
+        "en": "Hradiště Christmas & Market"
+      },
+      "description": {
+        "cs": "Tradiční adventní trh, folklórní vystoupení a řemeslné stánky na Masarykově náměstí.",
+        "en": "Traditional Advent market, folklore performances, and craft stalls on Masaryk Square."
+      },
+      "venue": "Masarykovo náměstí",
+      "start_at": "2026-12-12T10:00:00Z",
+      "end_at": "2026-12-23T20:00:00Z",
+      "category": "market",
+      "url": "https://www.uherske-hradiste.cz"
+    },
+    {
+      "external_uid": "seed-otevrena-minulost-2027",
+      "title": {
+        "cs": "Otevřená minulost — přednáška o dějinách města",
+        "en": "Open Past — Public History Lecture"
+      },
+      "description": {
+        "cs": "Večerní přednáška o opevnění Hradiště kolem roku 1720 a urbanistickém vývoji centra.",
+        "en": "Evening talk exploring the ~1720 fortifications of Hradiště and the urban evolution of its center."
+      },
+      "venue": "HUB123, Uherské Hradiště",
+      "start_at": "2027-02-18T17:00:00Z",
+      "end_at": "2027-02-18T19:00:00Z",
+      "category": "lecture",
+      "url": "https://www.uherske-hradiste.cz"
+    },
+    {
+      "external_uid": "seed-slovacke-muzeum-expo-2027",
+      "title": {
+        "cs": "Výstava: Klenoty archeologie Slovácka",
+        "en": "Exhibition: Treasures of Slovácko Archaeology"
+      },
+      "description": {
+        "cs": "Stálá i sezónní expozice představující nálezy od Velké Moravy po barokní město.",
+        "en": "Permanent and seasonal exhibits showcasing finds from Great Moravia to the Baroque town."
+      },
+      "venue": "Slovácké muzeum, Smetanovy sady",
+      "start_at": "2027-03-01T09:00:00Z",
+      "end_at": "2027-05-31T17:00:00Z",
+      "category": "exhibition",
+      "url": "https://www.slovackemuzeum.cz"
+    },
+    {
+      "external_uid": "seed-vinne-sklepy-maratice-2027",
+      "title": {
+        "cs": "Otevřené sklepy Mařatice",
+        "en": "Open Wine Cellars in Mařatice"
+      },
+      "description": {
+        "cs": "Tradiční ochutnávka vín ve sklepní uličce v Mařaticích spojená s komentovanou procházkou.",
+        "en": "Traditional wine tasting along the historic Mařatice cellar lane with guided heritage walks."
+      },
+      "venue": "Mařatice — sklepní ulička",
+      "start_at": "2027-05-15T11:00:00Z",
+      "end_at": "2027-05-15T19:00:00Z",
+      "category": "wine",
+      "url": "https://www.uherske-hradiste.cz"
+    },
+    {
+      "external_uid": "seed-lfs-2027",
+      "title": {
+        "cs": "Letní filmová škola (LFŠ)",
+        "en": "Summer Film School (LFŠ)"
+      },
+      "description": {
+        "cs": "Ikonická letní přehlídka světové kinematografie v Redutě, kinech i na náměstí.",
+        "en": "Iconic annual celebration of world cinema held across Reduta, cinemas, and town squares."
+      },
+      "venue": "Reduta & Masarykovo náměstí",
+      "start_at": "2027-07-23T10:00:00Z",
+      "end_at": "2027-07-29T23:00:00Z",
+      "category": "film",
+      "url": "https://www.lfs.cz"
+    },
+    {
+      "external_uid": "seed-slavnosti-vina-2027",
+      "title": {
+        "cs": "Slovácké slavnosti vína a otevřených památek",
+        "en": "Slovácko Wine & Open Heritage Festival"
+      },
+      "description": {
+        "cs": "Krojované průvody, cimbálová muzika, otevřené památky a vína z celého regionu.",
+        "en": "Folk costume parades, cimbalom music, open historic landmarks, and regional wines."
+      },
+      "venue": "Historické centrum Uherského Hradiště",
+      "start_at": "2027-09-11T09:00:00Z",
+      "end_at": "2027-09-12T20:00:00Z",
+      "category": "festival",
+      "url": "https://www.slavnostivinauh.cz"
+    }
+  ]
+}

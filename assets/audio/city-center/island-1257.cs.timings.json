@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "stop_id": "city-center",
+  "node_id": "island-1257",
+  "lang": "cs",
+  "mode": "timed_transcript",
+  "duration_ms": 17200,
+  "generator": null,
+  "license": null,
+  "cues": [
+    { "id": "c1", "start_ms": 0, "end_ms": 8000 },
+    { "id": "c2", "start_ms": 8400, "end_ms": 17200 }
+  ]
+}

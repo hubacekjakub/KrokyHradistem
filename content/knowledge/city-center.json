@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "snippets": [
+    {
+      "id": "kn_1720_bastions",
+      "stop_id": "city-center",
+      "node_id": "intro",
+      "cue_id": "c1",
+      "title": {
+        "cs": "Hradišťská barokní pevnost (~1720)",
+        "en": "Hradiště Baroque Fortress (~1720)"
+      },
+      "excerpt": {
+        "cs": "Kolem roku 1720 bylo Uherské Hradiště soustavou bastionů a vodních příkopů napájených z řeky Moravy. Současná 3D vizualizace od @pechy.v zachycuje tuto přibližnou podobu.",
+        "en": "Around 1720, Uherské Hradiště formed a star-bastion fortress surrounded by Morava River moats. A community 3D visualization by @pechy.v captures this approximate footprint."
+      },
+      "search_terms": ["pevnost", "bastion", "1720", "opevnění", "vodní příkop", "fortification", "3D"],
+      "citation_ids": ["cit_uh_gis", "cit_sketchfab_1720"]
+    },
+    {
+      "id": "kn_reduta",
+      "stop_id": "city-center",
+      "node_id": "intro",
+      "cue_id": "c2",
+      "title": {
+        "cs": "Jezuitská kolej a dnešní Reduta",
+        "en": "Jesuit College and Today's Reduta"
+      },
+      "excerpt": {
+        "cs": "Bývalá jezuitská kolej na Masarykově náměstí dnes slouží jako kulturní centrum Reduta a patří k hlavním sálům festivalů v Uherském Hradišti.",
+        "en": "The former Jesuit College on Masaryk Square now serves as the Reduta cultural hall and anchors Uherské Hradiště's major festivals."
+      },
+      "search_terms": ["Reduta", "jezuitská", "kolej", "kultura", "koncert", "Jesuit", "hall"],
+      "citation_ids": ["cit_uh_gis"]
+    },
+    {
+      "id": "kn_1257_founding",
+      "stop_id": "city-center",
+      "node_id": "island-1257",
+      "cue_id": "c1",
+      "title": {
+        "cs": "Založení města roku 1257",
+        "en": "Founding of the Town in 1257"
+      },
+      "excerpt": {
+        "cs": "Uherské Hradiště založil roku 1257 český král Přemysl Otakar II. jako opevněné královské město na ostrově v řece Moravě.",
+        "en": "Uherské Hradiště was founded in 1257 by Bohemian King Přemysl Otakar II as a fortified royal town on an island in the Morava River."
+      },
+      "search_terms": ["založení", "založeno", "1257", "Přemysl", "Otakar", "král", "ostrov", "founded", "charter"],
+      "citation_ids": ["cit_mza_1257"]
+    },
+    {
+      "id": "kn_slovacke_kachel",
+      "stop_id": "city-center",
+      "node_id": "island-1257",
+      "cue_id": "c2",
+      "title": {
+        "cs": "Digitalizované 3D sbírky Slováckého muzea",
+        "en": "Digitized 3D Artifacts of the Slovácko Museum"
+      },
+      "excerpt": {
+        "cs": "Slovácké muzeum v Uherském Hradišti zpřístupňuje 3D skeny archeologických i historických předmětů — včetně historických kachlů a velkomoravských gombíků.",
+        "en": "The Slovácko Museum in Uherské Hradiště publishes 3D scans of archaeological and historical objects, including historical stove tiles and Great Moravian gombík buttons."
+      },
+      "search_terms": ["muzeum", "Slovácké muzeum", "kachel", "gombík", "sken", "3D", "museum", "tile"],
+      "citation_ids": ["cit_slovacke_muzeum_kachel"]
+    },
+    {
+      "id": "kn_festivals",
+      "stop_id": "city-center",
+      "node_id": "living-square",
+      "cue_id": "c2",
+      "title": {
+        "cs": "Letní filmová škola & Slovácké slavnosti vína",
+        "en": "Summer Film School & Slovácko Wine Festival"
+      },
+      "excerpt": {
+        "cs": "Největší každoroční akce v centru Uherského Hradiště propojují filmovou kulturu (LFŠ), folklór a vinařskou tradici Slovácka.",
+        "en": "The largest annual gatherings in central Uherské Hradiště celebrate cinema (LFŠ), folklore, and Slovácko winemaking traditions."
+      },
+      "search_terms": ["LFŠ", "film", "víno", "vinařství", "slavnosti vína", "folklór", "Vánoce", "wine", "festival"],
+      "citation_ids": ["cit_uh_gis"]
+    }
+  ]
+}

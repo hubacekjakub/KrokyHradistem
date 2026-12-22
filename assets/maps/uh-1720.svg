@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="Uherské Hradiště circa 1720 Baroque Fortress">
+  <defs>
+    <pattern id="g1720" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0L0 0 0 50" fill="none" stroke="#DDD1BA" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="1000" fill="#F2EBDC"/>
+  <rect width="1000" height="1000" fill="url(#g1720)"/>
+  <!-- Morava River -->
+  <path d="M-40 610 C120 480, 210 210, 420 180 C620 155, 760 280, 880 500 C940 610, 990 700, 1060 720" fill="none" stroke="#7A9BAD" stroke-width="50" stroke-linecap="round" opacity="0.52"/>
+  <text x="195" y="335" fill="#2F5266" font-family="Georgia, serif" font-size="22" font-style="italic" transform="rotate(-48 195 335)">řeka Morava</text>
+  <!-- Water-filled outer moat -->
+  <polygon points="500,190 595,280 735,245 720,395 830,500 720,605 735,755 595,720 500,810 405,720 265,755 280,605 170,500 280,395 265,245 405,280" fill="#7A9BAD" opacity="0.54" stroke="#2F5266" stroke-width="4"/>
+  <!-- Star-shaped Baroque bastions -->
+  <polygon points="500,235 582,315 700,285 688,420 785,500 688,580 700,715 582,685 500,765 418,685 300,715 312,580 215,500 312,420 300,285 418,315" fill="#E3D2B6" stroke="#A84432" stroke-width="7"/>
+  <!-- Inner rampart ring -->
+  <polygon points="500,305 642,375 668,500 642,625 500,695 358,625 332,500 358,375" fill="#EFE4CE" stroke="#8C3728" stroke-width="3.5"/>
+  <!-- Historic street grid -->
+  <line x1="342" y1="500" x2="658" y2="500" stroke="#B7A384" stroke-width="7"/>
+  <line x1="500" y1="322" x2="500" y2="678" stroke="#B7A384" stroke-width="7"/>
+  <line x1="410" y1="412" x2="590" y2="590" stroke="#CBBAA0" stroke-width="4"/>
+  <!-- Masarykovo náměstí -->
+  <rect x="442" y="458" width="116" height="82" rx="4" fill="#A84432" opacity="0.22" stroke="#A84432" stroke-width="3"/>
+  <!-- Jezuitská kolej / Reduta -->
+  <rect x="404" y="446" width="32" height="58" rx="2" fill="#A84432" opacity="0.82"/>
+  <text x="394" y="442" text-anchor="end" fill="#7D3022" font-family="Georgia, serif" font-size="16" font-weight="600">Reduta</text>
+  <!-- Stará radnice -->
+  <rect x="564" y="466" width="28" height="32" rx="2" fill="#2F5266" opacity="0.85"/>
+  <text x="602" y="486" fill="#2F5266" font-family="Georgia, serif" font-size="16" font-weight="600">Radnice</text>
+  <!-- City Gates -->
+  <circle cx="322" cy="500" r="10" fill="#C49A45" stroke="#231F1B" stroke-width="2.5"/>
+  <circle cx="678" cy="500" r="10" fill="#C49A45" stroke="#231F1B" stroke-width="2.5"/>
+  <text x="500" y="368" text-anchor="middle" fill="#7D3022" font-family="Georgia, serif" font-size="24" font-weight="600">Barokní pevnost ~1720</text>
+  <text x="500" y="628" text-anchor="middle" fill="#5E5549" font-family="Georgia, serif" font-size="17">Masarykovo náměstí</text>
+  <text x="500" y="948" text-anchor="middle" fill="#7D7162" font-family="system-ui, sans-serif" font-size="14">Schematic ~1720 layer — anchored with Pechacek (@pechy.v) Sketchfab 3D embed</text>
+</svg>

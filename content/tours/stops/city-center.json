@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "stop_id": "city-center",
+  "title": {
+    "cs": "Masarykovo náměstí, Stará radnice & Reduta",
+    "en": "Masaryk Square, Old Town Hall & Reduta"
+  },
+  "summary": {
+    "cs": "Od barokní pevnosti kolem roku 1720 zpět ke královskému ostrovu 1257 i k dnešnímu srdci festivalů.",
+    "en": "From the ~1720 Baroque fortress back to the 1257 royal river island and onward to today's festival heart."
+  },
+  "map_anchor": {
+    "x": 500,
+    "y": 500,
+    "default_zoom": 1.25
+  },
+  "default_era_id": "era_1720",
+  "entry_node_id": "intro",
+  "estimated_duration_sec": 210,
+  "citations": [
+    {
+      "id": "cit_uh_gis",
+      "title": "Stavebně-historický průzkum města Uherské Hradiště",
+      "publisher": "Město Uherské Hradiště",
+      "year": 2020,
+      "license": "Cited factual historical source"
+    },
+    {
+      "id": "cit_mza_1257",
+      "title": "Zakládací listina města Hradiště (1257)",
+      "publisher": "Moravský zemský archiv / Město Uherské Hradiště",
+      "year": 1257,
+      "license": "Public domain historical fact"
+    },
+    {
+      "id": "cit_sketchfab_1720",
+      "title": "Ungarish Hradisch (Uherské Hradiště ~1720)",
+      "publisher": "Pechacek (@pechy.v) on Sketchfab",
+      "year": 2024,
+      "url": "https://sketchfab.com/3d-models/none-4fef067b637746289f5d9ff22c20fec2",
+      "license": "Sketchfab Standard Embed (non-downloadable)"
+    },
+    {
+      "id": "cit_slovacke_muzeum_kachel",
+      "title": "Kachel — digitalizovaný sbírkový předmět",
+      "publisher": "Slovácké muzeum v Uherském Hradišti (@slovackemuzeum) on Sketchfab",
+      "year": 2024,
+      "url": "https://sketchfab.com/3d-models/none-d22dffcde4e946eeb280344913ab62de",
+      "license": "Sketchfab Standard Embed (non-downloadable)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "intro",
+      "title": {
+        "cs": "Barokní pevnost ~1720",
+        "en": "Baroque Fortress ~1720"
+      },
+      "audio": {
+        "cs": {
+          "opus": null,
+          "aac": null,
+          "timings": "audio/city-center/intro.cs.timings.json"
+        },
+        "en": {
+          "opus": null,
+          "aac": null,
+          "timings": "audio/city-center/intro.en.timings.json"
+        }
+      },
+      "ambient_track_id": "square_morning",
+      "ambient_gain": 0.18,
+      "cues": [
+        {
+          "id": "c1",
+          "text": {
+            "cs": "Okolo roku 1720 mělo Uherské Hradiště podobu nedobytné barokní pevnosti obehnané hvězdicovými bastiony a vodními příkopy.",
+            "en": "Around 1720, Uherské Hradiště stood as a formidable Baroque fortress ringed by star-shaped bastions and water-filled moats."
+          },
+          "tts_text": {
+            "cs": "Okolo roku sedmnáct set dvacet mělo Uherské Hradiště podobu nedobytné barokní pevnosti obehnané hvězdicovými bastiony a vodními příkopy."
+          },
+          "search_terms": ["1720", "barokní", "pevnost", "bastiony", "příkopy", "hradby", "fortress", "bastions", "moat", "ungarish hradisch"],
+          "citation_ids": ["cit_uh_gis", "cit_sketchfab_1720"]
+        },
+        {
+          "id": "c2",
+          "text": {
+            "cs": "Uvnitř hradeb udávala rytmus Masarykova náměstí monumentální Jezuitská kolej — dnešní Reduta — spolu s kostelem sv. Františka Xaverského.",
+            "en": "Inside the ramparts, Masaryk Square was anchored by the monumental Jesuit College — today's Reduta — beside the Church of St. Francis Xavier."
+          },
+          "tts_text": {
+            "cs": "Uvnitř hradeb udávala rytmus Masarykova náměstí monumentální Jezuitská kolej, dnešní Reduta, spolu s kostelem svatého Františka Xaverského."
+          },
+          "search_terms": ["Reduta", "Jezuitská kolej", "Františka Xaverského", "Masarykovo náměstí", "Jesuit College", "square", "baroque church"],
+          "citation_ids": ["cit_uh_gis"]
+        },
+        {
+          "id": "c3",
+          "text": {
+            "cs": "Odtud můžeš vyrazit dvěma směry: vrátit se k roku 1257 na královský ostrov, nebo projít dnešním festivalovým srdcem města.",
+            "en": "From here, take either path: step back to the 1257 royal river island, or fast-forward into the square's modern festival life."
+          },
+          "search_terms": ["1257", "ostrov", "festivaly", "rozcestí", "island", "festivals"],
+          "citation_ids": ["cit_uh_gis"]
+        }
+      ],
+      "keyframes": [
+        {
+          "at_cue_id": "c1",
+          "era_id": "era_1720",
+          "era_blend": 1.0,
+          "camera": { "x": 500, "y": 500, "zoom": 1.1 },
+          "transition_ms": 900
+        },
+        {
+          "at_cue_id": "c2",
+          "era_id": "era_1720",
+          "era_blend": 1.0,
+          "camera": { "x": 455, "y": 495, "zoom": 1.45 },
+          "transition_ms": 1100
+        },
+        {
+          "at_cue_id": "c3",
+          "era_id": "era_1720",
+          "era_blend": 1.0,
+          "camera": { "x": 500, "y": 500, "zoom": 1.15 },
+          "transition_ms": 900
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hs_fortress_1720_3d",
+          "kind": "model_3d",
+          "at_cue_id": "c1",
+          "label": {
+            "cs": "3D model pevnosti (~1720)",
+            "en": "3D Fortress Model (~1720)"
+          },
+          "provider": "sketchfab",
+          "embed_url": "https://sketchfab.com/models/4fef067b637746289f5d9ff22c20fec2/embed?ui_theme=light&dnt=1",
+          "source_url": "https://sketchfab.com/3d-models/none-4fef067b637746289f5d9ff22c20fec2",
+          "glb_asset": null,
+          "poster_asset": "images/city-center/fortress-1720-poster.svg",
+          "description": {
+            "cs": "Přibližná 3D rekonstrukce podoby Uherského Hradiště okolo roku 1720 s hradbami a bastiony. V budoucnu ji doplníme o další skeny a vrstvy.",
+            "en": "Approximate 3D reconstruction of Uherské Hradiště around 1720 showing ramparts and bastions. Future iterations will add local .glb scans and older layers."
+          },
+          "attribution": "Pechacek (@pechy.v) — Ungarish Hradisch ~1720",
+          "license": "Sketchfab Standard Embed (non-downloadable)",
+          "citation_ids": ["cit_sketchfab_1720"]
+        },
+        {
+          "id": "hs_reduta_callout",
+          "kind": "callout",
+          "at_cue_id": "c2",
+          "label": {
+            "cs": "Stará radnice a Reduta",
+            "en": "Old Town Hall & Reduta"
+          },
+          "body": {
+            "cs": "Komplex bývalé jezuitské koleje (Reduta) tvoří společně s barokním kostelem dominantu západní strany náměstí. Na protější straně stála historická radnice, která připomíná královské městské právo od 13. století.",
+            "en": "The former Jesuit College (Reduta) and its Baroque church anchor the square's western facade. Across the square, the historic town hall recalls royal municipal privileges dating back to the 13th century."
+          },
+          "citation_ids": ["cit_uh_gis"]
+        }
+      ],
+      "choices": [
+        {
+          "id": "branch_1257",
+          "target_node_id": "island-1257",
+          "label": {
+            "cs": "Zpět k založení 1257 a královskému ostrovu",
+            "en": "Back to the 1257 royal river island"
+          }
+        },
+        {
+          "id": "branch_today",
+          "target_node_id": "living-square",
+          "label": {
+            "cs": "Živé náměstí: LFŠ, slavnosti a Reduta dnes",
+            "en": "Living Square: Film School, festivals & Reduta today"
+          }
+        }
+      ]
+    },
+    {
+      "id": "island-1257",
+      "title": {
+        "cs": "Královský ostrov 1257",
+        "en": "Royal River Island 1257"
+      },
+      "audio": {
+        "cs": {
+          "opus": null,
+          "aac": null,
+          "timings": "audio/city-center/island-1257.cs.timings.json"
+        },
+        "en": {
+          "opus": null,
+          "aac": null,
+          "timings": "audio/city-center/island-1257.en.timings.json"
+        }
+      },
+      "ambient_track_id": "river_breeze",
+      "ambient_gain": 0.2,
+      "cues": [
+        {
+          "id": "c1",
+          "text": {
+            "cs": "Ještě před barokními bastiony založil roku 1257 král Přemysl Otakar II. na ostrově v řece Moravě opevněné královské město.",
+            "en": "Long before the Baroque bastions, King Přemysl Otakar II founded a fortified royal town in 1257 on an island in the Morava River."
+          },
+          "tts_text": {
+            "cs": "Ještě před barokními bastiony založil roku dvanáct set padesát sedm král Přemysl Otakar druhý na ostrově v řece Moravě opevněné královské město."
+          },
+          "search_terms": ["1257", "Přemysl Otakar", "založení", "založeno", "founded", "královské město", "ostrov", "Nový Velehrad", "Morava"],
+          "citation_ids": ["cit_mza_1257", "cit_uh_gis"]
+        },
+        {
+          "id": "c2",
+          "text": {
+            "cs": "Řeka a bažiny tvořily přirozenou hradbu proti nájezdům od východu; každodenní život uvnitř města dokládají třeba dochované historické kachle ve sbírkách Slováckého muzea.",
+            "en": "The river and marshlands formed a natural shield against eastern raids; everyday life inside the town is preserved in digitized artifacts like historical stove tiles at the Slovácko Museum."
+          },
+          "search_terms": ["kachel", "kachle", "Slovácké muzeum", "archeologie", "bažiny", "ochrana", "stove tile", "museum", "artifact"],
+          "citation_ids": ["cit_uh_gis", "cit_slovacke_muzeum_kachel"]
+        }
+      ],
+      "keyframes": [
+        {
+          "at_cue_id": "c1",
+          "era_id": "era_1257",
+          "era_blend": 1.0,
+          "camera": { "x": 500, "y": 500, "zoom": 1.05 },
+          "transition_ms": 1100
+        },
+        {
+          "at_cue_id": "c2",
+          "era_id": "era_1257",
+          "era_blend": 1.0,
+          "camera": { "x": 495, "y": 480, "zoom": 1.3 },
+          "transition_ms": 1000
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hs_kachel_3d",
+          "kind": "model_3d",
+          "at_cue_id": "c2",
+          "label": {
+            "cs": "3D sken: Historický kachel (Slovácké muzeum)",
+            "en": "3D Scan: Historical Stove Tile (Slovácko Museum)"
+          },
+          "provider": "sketchfab",
+          "embed_url": "https://sketchfab.com/models/d22dffcde4e946eeb280344913ab62de/embed?ui_theme=light&dnt=1",
+          "source_url": "https://sketchfab.com/3d-models/none-d22dffcde4e946eeb280344913ab62de",
+          "glb_asset": null,
+          "poster_asset": "images/city-center/kachel-poster.svg",
+          "description": {
+            "cs": "Skutečný 3D sken sbírkového předmětu Slováckého muzea v Uherském Hradišti — ukázka, jak propojujeme městskou mapu s digitalizovanými exponáty.",
+            "en": "Real digitized 3D artifact scan from the Slovácko Museum in Uherské Hradiště — showing how local museum collections plug straight into the tour."
+          },
+          "attribution": "Slovácké muzeum v Uherském Hradišti (@slovackemuzeum)",
+          "license": "Sketchfab Standard Embed (non-downloadable)",
+          "citation_ids": ["cit_slovacke_muzeum_kachel"]
+        }
+      ],
+      "choices": [
+        {
+          "id": "from_1257_to_today",
+          "target_node_id": "living-square",
+          "label": {
+            "cs": "Přeskočit do dnešního centra",
+            "en": "Jump forward to today's city center"
+          }
+        }
+      ]
+    },
+    {
+      "id": "living-square",
+      "title": {
+        "cs": "Živé náměstí dnes",
+        "en": "The Living Square Today"
+      },
+      "audio": {
+        "cs": {
+          "opus": null,
+          "aac": null,
+          "timings": "audio/city-center/living-square.cs.timings.json"
+        },
+        "en": {
+          "opus": null,
+          "aac": null,
+          "timings": "audio/city-center/living-square.en.timings.json"
+        }
+      },
+      "ambient_track_id": "festival_chatter",
+      "ambient_gain": 0.16,
+      "cues": [
+        {
+          "id": "c1",
+          "text": {
+            "cs": "Po zrušení pevnosti v 19. století se město otevřelo do okolí — hradby vystřídaly parky, školy i železnice, ale půdorys centra zůstal.",
+            "en": "After the fortress was decommissioned in the 19th century, the town opened outward — ramparts gave way to parks and streets, yet the central plan endured."
+          },
+          "search_terms": ["19. století", "parky", "železnice", "proměna", "půdorys", "ramparts", "19th century", "transformation"],
+          "citation_ids": ["cit_uh_gis"]
+        },
+        {
+          "id": "c2",
+          "text": {
+            "cs": "Dnes je Masarykovo náměstí pódiem pro Letní filmovou školu, Slovácké slavnosti vína i Hradišťské Vánoce.",
+            "en": "Today, Masaryk Square serves as the open-air stage for the Summer Film School (LFŠ), Slovácko Wine Festival, and the Hradiště Christmas Market."
+          },
+          "search_terms": ["Letní filmová škola", "LFŠ", "Slovácké slavnosti vína", "víno", "Vánoce", "festival", "wine", "film school", "Christmas"],
+          "citation_ids": ["cit_uh_gis"]
+        }
+      ],
+      "keyframes": [
+        {
+          "at_cue_id": "c1",
+          "era_id": "era_1900",
+          "era_blend": 1.0,
+          "camera": { "x": 505, "y": 510, "zoom": 1.15 },
+          "transition_ms": 1000
+        },
+        {
+          "at_cue_id": "c2",
+          "era_id": "era_today",
+          "era_blend": 1.0,
+          "camera": { "x": 500, "y": 500, "zoom": 1.25 },
+          "transition_ms": 1000
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "hs_center_then_now",
+          "kind": "then_now",
+          "at_cue_id": "c2",
+          "label": {
+            "cs": "Náměstí: pevnost ~1720 vs. dnes",
+            "en": "Square: Fortress ~1720 vs. Today"
+          },
+          "before_asset": "images/city-center/square-1720.svg",
+          "after_asset": "images/city-center/square-today.svg",
+          "before_label": {
+            "cs": "~1720 Pevnost",
+            "en": "~1720 Fortress"
+          },
+          "after_label": {
+            "cs": "Dnes (Festivaly)",
+            "en": "Today (Festivals)"
+          },
+          "attribution": "KrokyHradistem schematic architectural comparison (MIT)",
+          "license": "MIT — Original project illustration",
+          "citation_ids": ["cit_uh_gis", "cit_sketchfab_1720"]
+        }
+      ],
+      "choices": []
+    }
+  ]
+}

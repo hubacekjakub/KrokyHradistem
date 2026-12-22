@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "cs_diacritic_free_1720",
+      "query": "barokni pevnost bastiony",
+      "lang": "cs",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "intro",
+      "expected_cue_id": "c1"
+    },
+    {
+      "id": "cs_diacritic_free_founded",
+      "query": "kdy bylo zalozeno hradiste 1257",
+      "lang": "cs",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "island-1257",
+      "expected_cue_id": "c1"
+    },
+    {
+      "id": "cs_reduta",
+      "query": "Jezuitska kolej Reduta",
+      "lang": "cs",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "intro",
+      "expected_cue_id": "c2"
+    },
+    {
+      "id": "cs_kachel",
+      "query": "Slovacke muzeum kachel 3D",
+      "lang": "cs",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "island-1257",
+      "expected_cue_id": "c2"
+    },
+    {
+      "id": "cs_festivals",
+      "query": "slavnosti vina filmova skola",
+      "lang": "cs",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "living-square",
+      "expected_cue_id": "c2"
+    },
+    {
+      "id": "cs_inflected_prikopy",
+      "query": "vodni prikop opevneni",
+      "lang": "cs",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "intro",
+      "expected_cue_id": "c1"
+    },
+    {
+      "id": "en_1720_fortress",
+      "query": "baroque fortress bastions 1720",
+      "lang": "en",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "intro",
+      "expected_cue_id": "c1"
+    },
+    {
+      "id": "en_royal_island",
+      "query": "royal island founded 1257",
+      "lang": "en",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "island-1257",
+      "expected_cue_id": "c1"
+    },
+    {
+      "id": "en_reduta",
+      "query": "Jesuit college Reduta square",
+      "lang": "en",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "intro",
+      "expected_cue_id": "c2"
+    },
+    {
+      "id": "en_museum_tile",
+      "query": "Slovacko museum stove tile scan",
+      "lang": "en",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "island-1257",
+      "expected_cue_id": "c2"
+    },
+    {
+      "id": "en_festivals",
+      "query": "summer film school wine festival",
+      "lang": "en",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "living-square",
+      "expected_cue_id": "c2"
+    },
+    {
+      "id": "en_19c_opening",
+      "query": "19th century ramparts parks",
+      "lang": "en",
+      "expected_stop_id": "city-center",
+      "expected_node_id": "living-square",
+      "expected_cue_id": "c1"
+    }
+  ]
+}
