@@ -1,0 +1,23 @@
+:root {
+  /* Warm Moravian Archival Heritage palette */
+  --uh-parchment: #f6f1e7;
+  --uh-limestone: #ebe3d3;
+  --uh-card: #faf6ee;
+  --uh-border: #d5c8b2;
+  --uh-ink: #231f1b;
+  --uh-muted: #5e5549;
+  --uh-terracotta: #a84432;
+  --uh-terracotta-dark: #883526;
+  --uh-slate: #2f5266;
+  --uh-brass: #c49a45;
+
+  --font-editorial: Georgia, "Times New Roman", Cambria, serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-soft: 0 4px 18px rgba(35, 31, 27, 0.08);
+  --shadow-modal: 0 18px 48px rgba(35, 31, 27, 0.24);
+}
