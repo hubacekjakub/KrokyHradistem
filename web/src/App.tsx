@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'preact/hooks';
 import { fetchStop, fetchTimings, fetchTours } from './api/client';
 import { ExploreModal } from './components/ExploreModal';
-import { HotspotModal } from './components/HotspotModal';
 import { MapStage } from './components/MapStage';
 import { PlayerBar } from './components/PlayerBar';
 import { StoryDrawer } from './components/StoryDrawer';
@@ -16,7 +15,7 @@ function readInitialLang(): Lang {
   } catch {
     // ignore storage errors
   }
-  return 'cs'; // Locked Phase 0 decision: Czech default on first visit
+  return 'cs';
 }
 
 export function App() {
@@ -27,7 +26,11 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
 
-  const [openHotspot, setOpenHotspot] = useState<Hotspot | null>(null);
+  // Kurátorský Atlas stage state
+  const [stageMode, setStageMode] = useState<'map' | 'visual'>('map');
+  const [promotedHotspot, setPromotedHotspot] = useState<Hotspot | null>(null);
+  const [eraPos, setEraPos] = useState(100); // Continuous 0..300 (100 = Linck 1716)
+  const [sheetSnap, setSheetSnap] = useState<'peek' | 'story' | 'full'>('story');
   const [exploreTab, setExploreTab] = useState<'search' | 'events' | null>(null);
 
   const [timeline, dispatch] = useReducer(timelineReducer, lang, initialTimelineState);
@@ -36,7 +39,7 @@ export function App() {
 
   const activeNode = stop?.nodes.find((n) => n.id === timeline.nodeId) ?? stop?.nodes[0] ?? null;
 
-  // Initial data load
+  // Initial load
   useEffect(() => {
     let active = true;
     (async () => {
@@ -53,6 +56,12 @@ export function App() {
         setTours(toursData);
         setStop(stopData);
         setTimings(entryTimings);
+        setPromotedHotspot(entryNode.hotspots[0] ?? null);
+        const startEraIdx = Math.max(
+          0,
+          toursData.eras.findIndex((e) => e.id === stopData.default_era_id),
+        );
+        setEraPos(startEraIdx * 100);
         dispatch({
           type: 'LOAD_NODE',
           stopId: stopData.stop_id,
@@ -71,7 +80,16 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Lifecycle cleanup for Web Audio mixer
+  // Sync continuous eraPos whenever the active keyframe changes (unless user scrubbed manually)
+  useEffect(() => {
+    if (!tours || !timeline.activeKeyframe || timeline.eraOverrideId) return;
+    const idx = tours.eras.findIndex((e) => e.id === timeline.activeKeyframe?.era_id);
+    if (idx >= 0) {
+      setEraPos(idx * 100);
+    }
+  }, [tours, timeline.activeKeyframe, timeline.eraOverrideId]);
+
+  // Web Audio ambient mixer lifecycle
   useEffect(() => {
     mixerRef.current = new AmbientMixer();
     const onVisibility = () => {
@@ -87,7 +105,6 @@ export function App() {
     };
   }, []);
 
-  // Keep ambient soundscape gain synced with playback state
   useEffect(() => {
     mixerRef.current?.setPlaying(
       timeline.status === 'playing',
@@ -95,7 +112,7 @@ export function App() {
     );
   }, [timeline.status, activeNode?.ambient_gain]);
 
-  // Mode A monotonic clock for Phase 1–2 timed-transcript playback
+  // Mode A monotonic clock
   useEffect(() => {
     if (timeline.status !== 'playing' || !activeNode || !timings) {
       clockStartRef.current = null;
@@ -127,6 +144,8 @@ export function App() {
       const targetTimings = await fetchTimings(targetNode.audio[lang].timings);
       setStop(targetStop);
       setTimings(targetTimings);
+      setPromotedHotspot(targetNode.hotspots[0] ?? null);
+      setStageMode('map');
       dispatch({
         type: 'LOAD_NODE',
         stopId: targetStop.stop_id,
@@ -217,6 +236,22 @@ export function App() {
     });
   }, [activeNode?.ambient_gain, timeline.status]);
 
+  const handleChangeEraPos = useCallback(
+    (pos: number) => {
+      setEraPos(pos);
+      if (!tours) return;
+      const nearest = tours.eras[Math.round(pos / 100)];
+      if (nearest) dispatch({ type: 'SET_ERA_OVERRIDE', eraId: nearest.id });
+    },
+    [tours],
+  );
+
+  const handlePromoteHotspot = useCallback((hs: Hotspot) => {
+    setPromotedHotspot(hs);
+    setStageMode('visual');
+    setSheetSnap((prev) => (prev === 'full' ? 'story' : prev));
+  }, []);
+
   const handleJumpToHit = useCallback(
     (hit: SearchHit) => {
       void loadNode(hit.stop_id, hit.node_id, hit.timestamp_ms, false);
@@ -224,20 +259,24 @@ export function App() {
     [loadNode],
   );
 
-  // Keyboard shortcuts (Space, ArrowLeft/Right, M, Esc)
+  const handleCycleSnap = useCallback(() => {
+    setSheetSnap((s) => (s === 'peek' ? 'story' : s === 'story' ? 'full' : 'peek'));
+  }, []);
+
+  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
         if (e.key === 'Escape') {
-          setOpenHotspot(null);
           setExploreTab(null);
+          setStageMode('map');
         }
         return;
       }
       if (e.key === 'Escape') {
-        setOpenHotspot(null);
-        setExploreTab(null);
+        if (exploreTab) setExploreTab(null);
+        else setStageMode('map');
       } else if (e.key === ' ') {
         e.preventDefault();
         handleTogglePlay();
@@ -251,7 +290,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSkipCue, handleToggleMute, handleTogglePlay]);
+  }, [exploreTab, handleSkipCue, handleToggleMute, handleTogglePlay]);
 
   if (error) {
     return (
@@ -267,18 +306,11 @@ export function App() {
       <main class="status-screen">
         <h1 style={{ fontFamily: 'var(--font-editorial)', margin: 0 }}>Kroky Hradištěm</h1>
         <p style={{ color: 'var(--uh-muted)' }}>
-          {lang === 'cs' ? 'Načítám časové vrstvy města…' : 'Loading historical layers…'}
+          {lang === 'cs' ? 'Načítám archivní mapy města…' : 'Loading archival maps…'}
         </p>
       </main>
     );
   }
-
-  const activeEraId =
-    timeline.eraOverrideId ?? timeline.activeKeyframe?.era_id ?? stop.default_era_id;
-  const featured3d =
-    activeNode.hotspots.find((h) => h.kind === 'model_3d') ??
-    stop.nodes.flatMap((n) => n.hotspots).find((h) => h.kind === 'model_3d') ??
-    null;
 
   return (
     <div class="app-shell">
@@ -287,16 +319,12 @@ export function App() {
           lang={lang}
           brandTitle={tours.title[lang]}
           eras={tours.eras}
-          activeEraId={activeEraId}
-          onSelectEra={(eraId) => dispatch({ type: 'SET_ERA_OVERRIDE', eraId })}
-          stops={tours.stops}
-          activeStopId={stop.stop_id}
+          eraPos={eraPos}
+          onChangeEraPos={handleChangeEraPos}
+          stageMode={stageMode}
+          onSetStageMode={setStageMode}
+          promotedHotspot={promotedHotspot}
           activeKeyframe={timeline.activeKeyframe}
-          onToggleLang={() => void handleToggleLang()}
-          onOpenSearch={() => setExploreTab('search')}
-          onOpenEvents={() => setExploreTab('events')}
-          onOpenHotspot={(hs) => setOpenHotspot(hs)}
-          featured3dHotspot={featured3d}
         />
 
         <StoryDrawer
@@ -305,11 +333,16 @@ export function App() {
           node={activeNode}
           timings={timings}
           activeCueId={timeline.activeCueId}
-          visibleHotspotIds={timeline.visibleHotspotIds}
+          selectedHotspotId={stageMode === 'visual' ? promotedHotspot?.id ?? null : null}
+          sheetSnap={sheetSnap}
+          onCycleSnap={handleCycleSnap}
           onSeekCue={handleSeekCue}
-          onOpenHotspot={(hs) => setOpenHotspot(hs)}
+          onPromoteHotspot={handlePromoteHotspot}
           onChooseBranch={(targetId) => void loadNode(stop.stop_id, targetId, 0, true)}
           onReturnToEntry={() => void loadNode(stop.stop_id, stop.entry_node_id, 0, false)}
+          onOpenSearch={() => setExploreTab('search')}
+          onOpenEvents={() => setExploreTab('events')}
+          onToggleLang={() => void handleToggleLang()}
         />
       </div>
 
@@ -327,10 +360,6 @@ export function App() {
         onSeekMs={handleSeekMs}
         onToggleMute={handleToggleMute}
       />
-
-      {openHotspot && (
-        <HotspotModal lang={lang} hotspot={openHotspot} onClose={() => setOpenHotspot(null)} />
-      )}
 
       {exploreTab && (
         <ExploreModal

@@ -1,59 +1,65 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
-import type { EraLayer, Hotspot, Lang, MapKeyframe, StopSummary } from '../types/guide';
+import { VisualStage } from './VisualStage';
+import type { EraLayer, Hotspot, Lang, MapKeyframe } from '../types/guide';
 
 interface MapStageProps {
   lang: Lang;
   brandTitle: string;
   eras: EraLayer[];
-  activeEraId: string;
-  onSelectEra: (eraId: string) => void;
-  stops: StopSummary[];
-  activeStopId: string;
+  eraPos: number; // Continuous 0..((eras.length - 1) * 100)
+  onChangeEraPos: (pos: number) => void;
+  stageMode: 'map' | 'visual';
+  onSetStageMode: (mode: 'map' | 'visual') => void;
+  promotedHotspot: Hotspot | null;
   activeKeyframe: MapKeyframe | null;
-  onToggleLang: () => void;
-  onOpenSearch: () => void;
-  onOpenEvents: () => void;
-  onOpenHotspot: (hs: Hotspot) => void;
-  featured3dHotspot?: Hotspot | null;
+}
+
+function interpolateYear(eras: EraLayer[], pos: number, lang: Lang): string {
+  if (eras.length === 0) return '';
+  const maxIdx = eras.length - 1;
+  const p = Math.max(0, Math.min(maxIdx, pos / 100));
+  const lo = Math.min(maxIdx - 1, Math.floor(p));
+  const hi = Math.min(maxIdx, lo + 1);
+  const frac = p - lo;
+  const yr = Math.round(eras[lo].year + (eras[hi].year - eras[lo].year) * frac);
+  if (yr >= 2015) return lang === 'cs' ? 'Dnes' : 'Today';
+  return String(yr);
 }
 
 export function MapStage({
   lang,
   brandTitle,
   eras,
-  activeEraId,
-  onSelectEra,
-  stops,
-  activeStopId,
+  eraPos,
+  onChangeEraPos,
+  stageMode,
+  onSetStageMode,
+  promotedHotspot,
   activeKeyframe,
-  onToggleLang,
-  onOpenSearch,
-  onOpenEvents,
-  onOpenHotspot,
-  featured3dHotspot,
 }: MapStageProps) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoomOffset, setZoomOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
 
-  const activeEraIdx = Math.max(
-    0,
-    eras.findIndex((e) => e.id === activeEraId),
-  );
-  const activeEra = eras[activeEraIdx] ?? eras[0];
+  const maxPos = Math.max(0, (eras.length - 1) * 100);
+  const nearestIdx = Math.round(Math.max(0, Math.min(maxPos, eraPos)) / 100);
+  const activeLabel = eras[nearestIdx]?.label[lang] ?? '';
+  const readout = interpolateYear(eras, eraPos, lang);
 
-  const baseCamera = activeKeyframe?.camera ?? { x: 500, y: 500, zoom: 1.05 };
-  const effectiveZoom = Math.max(0.85, Math.min(2.2, baseCamera.zoom + zoomOffset));
+  const baseCamera = activeKeyframe?.camera ?? { x: 500, y: 500, zoom: 1.0 };
+  const effectiveZoom = Math.max(0.85, Math.min(3.2, baseCamera.zoom + zoomOffset));
 
   const transformStyle = useMemo(() => {
-    const camShiftX = (500 - baseCamera.x) * 0.45 + pan.x;
-    const camShiftY = (500 - baseCamera.y) * 0.45 + pan.y;
+    const camShiftX = (500 - baseCamera.x) * 0.35 + pan.x;
+    const camShiftY = (500 - baseCamera.y) * 0.35 + pan.y;
     return `translate(${camShiftX}px, ${camShiftY}px) scale(${effectiveZoom})`;
   }, [baseCamera.x, baseCamera.y, effectiveZoom, pan.x, pan.y]);
 
   const onPointerDown = (e: PointerEvent) => {
-    if ((e.target as HTMLElement).closest('button')) return;
+    if (stageMode !== 'map' || (e.target as HTMLElement).closest('button')) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDragging(true);
     dragRef.current = { startX: e.clientX, startY: e.clientY, origX: pan.x, origY: pan.y };
   };
 
@@ -66,160 +72,149 @@ export function MapStage({
   };
 
   const onPointerUp = () => {
+    setDragging(false);
     dragRef.current = null;
   };
 
+  const onWheel = (e: WheelEvent) => {
+    if (stageMode !== 'map') return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.16 : -0.16;
+    setZoomOffset((z) => Math.max(-0.35, Math.min(2.1, z + delta)));
+  };
+
   return (
-    <section class="map-stage" aria-label={lang === 'cs' ? 'Historická mapa města' : 'Historical town map'}>
-      <div class="map-top-bar">
-        <div class="brand-card">
-          <div class="brand-row">
-            <span class="brand-dot" aria-hidden="true" />
-            <span class="brand-title">{brandTitle}</span>
-            {activeEra && (
-              <span class="era-badge">{activeEra.year === 2026 ? (lang === 'cs' ? 'Dnes' : 'Today') : `~${activeEra.year}`}</span>
-            )}
-          </div>
-          {activeEra && <p class="brand-sub">{activeEra.label[lang]}</p>}
+    <section
+      class="living-stage"
+      aria-label={lang === 'cs' ? 'Scéna — historické mapy a 3D modely' : 'Living stage — historical maps and 3D models'}
+    >
+      {/* Minimal Top Bar: ONLY brand/era badge + Map/Visual switcher */}
+      <div class="stage-top-bar">
+        <div class="brand-badge">
+          <span class="brand-dot" aria-hidden="true" />
+          <span class="brand-title">{brandTitle}</span>
+          <span class="era-badge">{readout}</span>
         </div>
 
-        <div class="top-actions">
-          {featured3dHotspot && (
-            <button
-              type="button"
-              class="pill-btn pill-btn-slate"
-              onClick={() => onOpenHotspot(featured3dHotspot)}
-            >
-              <span aria-hidden="true">◇</span>
-              <span>{lang === 'cs' ? '3D model ~1720' : '3D Model ~1720'}</span>
-            </button>
-          )}
-          <button type="button" class="pill-btn" onClick={onOpenSearch}>
-            {lang === 'cs' ? 'Hledat' : 'Search'}
-          </button>
-          <button type="button" class="pill-btn" onClick={onOpenEvents}>
-            {lang === 'cs' ? 'Události' : 'Events'}
+        <div class="stage-switcher" role="tablist" aria-label={lang === 'cs' ? 'Přepínač scény' : 'Stage mode'}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={stageMode === 'map'}
+            class={`stage-switch-btn ${stageMode === 'map' ? 'active-map' : ''}`}
+            onClick={() => onSetStageMode('map')}
+          >
+            {lang === 'cs' ? 'Mapa vrstev' : 'Time Map'}
           </button>
           <button
             type="button"
-            class="pill-btn"
-            aria-label={lang === 'cs' ? 'Switch to English' : 'Přepnout do češtiny'}
-            onClick={onToggleLang}
+            role="tab"
+            aria-selected={stageMode === 'visual'}
+            disabled={!promotedHotspot}
+            class={`stage-switch-btn ${stageMode === 'visual' ? 'active-visual' : ''}`}
+            onClick={() => onSetStageMode('visual')}
           >
-            {lang === 'cs' ? 'EN' : 'CZ'}
+            {lang === 'cs' ? '3D & Srovnání' : '3D & Compare'}
           </button>
         </div>
       </div>
 
-      <div
-        class="map-viewport"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
-        <div class="map-canvas" style={{ transform: transformStyle }}>
-          {eras.map((era) => (
-            <img
-              key={era.id}
-              src={`/assets/${era.layer_asset}`}
-              alt={era.label[lang]}
-              class="map-layer-img"
-              style={{ opacity: era.id === activeEra?.id ? 1 : 0 }}
-              draggable={false}
-            />
-          ))}
+      {stageMode === 'visual' && promotedHotspot ? (
+        <VisualStage
+          lang={lang}
+          hotspot={promotedHotspot}
+          onBackToMap={() => onSetStageMode('map')}
+        />
+      ) : (
+        <>
+          <div
+            class="map-viewport"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onWheel={onWheel}
+          >
+            <div class={`map-canvas ${dragging ? 'dragging' : ''}`} style={{ transform: transformStyle }}>
+              {eras.map((era, idx) => {
+                const opacity = Math.max(0, 1 - Math.abs(eraPos / 100 - idx));
+                return (
+                  <img
+                    key={era.id}
+                    src={`/assets/${era.layer_asset}`}
+                    alt={era.label[lang]}
+                    class="map-layer-img"
+                    style={{ opacity }}
+                    draggable={false}
+                  />
+                );
+              })}
+            </div>
+          </div>
 
-          {stops.map((stop) => (
+          <div class="map-zoom-controls" aria-label={lang === 'cs' ? 'Ovládání přiblížení' : 'Zoom controls'}>
             <button
-              key={stop.id}
               type="button"
-              class="stop-pin"
-              style={{
-                left: `${stop.map_anchor.x / 10}%`,
-                top: `${stop.map_anchor.y / 10}%`,
-              }}
-              aria-current={stop.id === activeStopId ? 'location' : undefined}
+              class="zoom-btn"
+              aria-label={lang === 'cs' ? 'Přiblížit' : 'Zoom in'}
+              onClick={() => setZoomOffset((z) => Math.min(2.1, z + 0.28))}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              class="zoom-btn"
+              aria-label={lang === 'cs' ? 'Oddálit' : 'Zoom out'}
+              onClick={() => setZoomOffset((z) => Math.max(-0.35, z - 0.28))}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              class="zoom-btn"
+              title={lang === 'cs' ? 'Obnovit pohled' : 'Reset view'}
+              aria-label={lang === 'cs' ? 'Obnovit pohled' : 'Reset view'}
               onClick={() => {
                 setPan({ x: 0, y: 0 });
                 setZoomOffset(0);
               }}
             >
-              <span class="stop-pin-dot" />
-              <span class="stop-pin-label">
-                {stop.order} · {lang === 'cs' ? 'Centrum' : 'Center'}
-              </span>
+              ⌂
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div class="map-zoom-controls" aria-label={lang === 'cs' ? 'Ovládání přiblížení' : 'Zoom controls'}>
-        <button
-          type="button"
-          class="zoom-btn"
-          aria-label={lang === 'cs' ? 'Přiblížit' : 'Zoom in'}
-          onClick={() => setZoomOffset((z) => Math.min(0.9, z + 0.2))}
-        >
-          +
-        </button>
-        <button
-          type="button"
-          class="zoom-btn"
-          aria-label={lang === 'cs' ? 'Oddálit' : 'Zoom out'}
-          onClick={() => setZoomOffset((z) => Math.max(-0.35, z - 0.2))}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          class="zoom-btn"
-          title={lang === 'cs' ? 'Obnovit pohled' : 'Reset view'}
-          aria-label={lang === 'cs' ? 'Obnovit pohled' : 'Reset view'}
-          onClick={() => {
-            setPan({ x: 0, y: 0 });
-            setZoomOffset(0);
-          }}
-        >
-          ⌂
-        </button>
-      </div>
-
-      <div class="era-scrubber-wrap">
-        <div class="era-scrubber">
-          <div class="era-scrubber-head">
-            <span>{lang === 'cs' ? 'Časová vrstva mapy' : 'Map time layer'}</span>
-            <strong>
-              {activeEra?.year === 2026 ? (lang === 'cs' ? 'Dnes' : 'Today') : activeEra ? `~${activeEra.year}` : ''}
-            </strong>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={Math.max(0, eras.length - 1)}
-            step={1}
-            value={activeEraIdx}
-            aria-label={lang === 'cs' ? 'Posuvník časových vrstev' : 'Era layer slider'}
-            onInput={(e) => {
-              const idx = Number((e.currentTarget as HTMLInputElement).value);
-              const nextEra = eras[idx];
-              if (nextEra) onSelectEra(nextEra.id);
-            }}
-          />
-          <div class="era-ticks">
-            {eras.map((era, idx) => (
-              <button
-                key={era.id}
-                type="button"
-                class={`era-tick ${idx === activeEraIdx ? 'active' : ''}`}
-                onClick={() => onSelectEra(era.id)}
-              >
-                {era.year === 2026 ? (lang === 'cs' ? 'Dnes' : 'Today') : era.year === 1720 ? '~1720' : era.year}
-              </button>
-            ))}
+
+          <div class="era-ruler-wrap">
+            <div class="era-ruler">
+              <div class="era-ruler-head">
+                <span>{activeLabel}</span>
+                <strong>{readout}</strong>
+              </div>
+              <input
+                type="range"
+                class="era-range"
+                min={0}
+                max={maxPos}
+                step={1}
+                value={eraPos}
+                aria-label={lang === 'cs' ? 'Plynulý posuvník časových vrstev' : 'Continuous era layer slider'}
+                onInput={(e) => onChangeEraPos(Number((e.currentTarget as HTMLInputElement).value))}
+              />
+              <div class="era-ticks">
+                {eras.map((era, idx) => (
+                  <button
+                    key={era.id}
+                    type="button"
+                    class={`era-tick ${idx === nearestIdx ? 'active' : ''}`}
+                    onClick={() => onChangeEraPos(idx * 100)}
+                  >
+                    {era.year >= 2015 ? (lang === 'cs' ? 'Dnes' : 'Today') : era.year}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </section>
   );
 }

@@ -37,8 +37,8 @@ export function PlayerBar({
         ? 'AI hlas (OpenRAIL-M)'
         : 'AI Voice (OpenRAIL-M)'
       : lang === 'cs'
-        ? 'Fáze 1: Časovaný přepis'
-        : 'Phase 1: Timed transcript';
+        ? 'Časovaný přepis'
+        : 'Timed transcript';
 
   return (
     <footer class="player-bar" aria-label={lang === 'cs' ? 'Ovládání přehrávače' : 'Timeline player controls'}>
@@ -75,7 +75,17 @@ export function PlayerBar({
         </div>
       </div>
 
+      {/* Cue-segmented progress bar with tick notches */}
       <div class="progress-wrap">
+        {durationMs > 0 &&
+          timings.cues.slice(1).map((c) => (
+            <span
+              key={c.id}
+              class="cue-notch"
+              style={{ left: `${(c.start_ms / durationMs) * 100}%` }}
+              aria-hidden="true"
+            />
+          ))}
         <input
           type="range"
           min={0}
