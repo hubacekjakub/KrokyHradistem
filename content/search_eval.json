@@ -91,7 +91,7 @@
     },
     {
       "id": "en_19c_opening",
-      "query": "19th century ramparts parks",
+      "query": "1827 cadastre ramparts blocks",
       "lang": "en",
       "expected_stop_id": "city-center",
       "expected_node_id": "living-square",

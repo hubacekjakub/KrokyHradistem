@@ -6,18 +6,34 @@
     "en": "Masaryk Square, Old Town Hall & Reduta"
   },
   "summary": {
-    "cs": "Od barokní pevnosti kolem roku 1720 zpět ke královskému ostrovu 1257 i k dnešnímu srdci festivalů.",
-    "en": "From the ~1720 Baroque fortress back to the 1257 royal river island and onward to today's festival heart."
+    "cs": "Skutečný Linckův plán pevnosti (1716), Stabilní katastr (1827) i srovnání panoramatu 1716 vs. 1905.",
+    "en": "Authentic Linck 1716 fortress plan, 1827 Imperial Cadastre, and 1716 vs. 1905 skyline comparison."
   },
   "map_anchor": {
-    "x": 500,
-    "y": 500,
-    "default_zoom": 1.25
+    "x": 405,
+    "y": 465,
+    "default_zoom": 1.1
   },
   "default_era_id": "era_1720",
   "entry_node_id": "intro",
   "estimated_duration_sec": 210,
   "citations": [
+    {
+      "id": "cit_linck_1716",
+      "title": "Grund Riß und Prospect Der Kayser und Königl. Stadt und Vestung Hradisch (1716)",
+      "publisher": "Norbert Wenzel von Linck — Wikimedia Commons",
+      "year": 1716,
+      "url": "https://commons.wikimedia.org/wiki/File:Linck,_Uhersk%C3%A9_Hradi%C5%A1t%C4%9B_Fortress,_1716.jpg",
+      "license": "Public domain"
+    },
+    {
+      "id": "cit_mza_1827",
+      "title": "MZA D9 MOR274418730 — Ungarisch Hradisch - Zentrum (Stabilní katastr)",
+      "publisher": "Moravský zemský archiv — Wikimedia Commons",
+      "year": 1827,
+      "url": "https://commons.wikimedia.org/wiki/File:MZA,_D9,_MOR274418730,_Ungarisch_Hradisch_-_Zentrum.jpg",
+      "license": "Public domain"
+    },
     {
       "id": "cit_uh_gis",
       "title": "Stavebně-historický průzkum města Uherské Hradiště",
@@ -27,10 +43,26 @@
     },
     {
       "id": "cit_mza_1257",
-      "title": "Zakládací listina města Hradiště (1257)",
+      "title": "Zakládací listina města Hradiště (1257) & pečeť (1322)",
       "publisher": "Moravský zemský archiv / Město Uherské Hradiště",
       "year": 1257,
-      "license": "Public domain historical fact"
+      "url": "https://commons.wikimedia.org/wiki/File:1322_UH.jpg",
+      "license": "Public domain"
+    },
+    {
+      "id": "cit_postcard_1905",
+      "title": "Gruss aus Ung. Hradisch (1905 pohlednice)",
+      "publisher": "Wikimedia Commons",
+      "year": 1905,
+      "url": "https://commons.wikimedia.org/wiki/File:Uherske_hradiste_1905_postcard.jpg",
+      "license": "Public domain"
+    },
+    {
+      "id": "cit_medieval_model",
+      "title": "Uherské Hradiště — Medieval Times Model",
+      "publisher": "Howard Percy — Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:UherskeHradisteMedievalTimesModel.jpg",
+      "license": "CC BY-SA 3.0"
     },
     {
       "id": "cit_sketchfab_1720",
@@ -53,8 +85,8 @@
     {
       "id": "intro",
       "title": {
-        "cs": "Barokní pevnost ~1720",
-        "en": "Baroque Fortress ~1720"
+        "cs": "Linckův plán pevnosti (1716)",
+        "en": "Linck Fortress Plan (1716)"
       },
       "audio": {
         "cs": {
@@ -74,35 +106,35 @@
         {
           "id": "c1",
           "text": {
-            "cs": "Okolo roku 1720 mělo Uherské Hradiště podobu nedobytné barokní pevnosti obehnané hvězdicovými bastiony a vodními příkopy.",
-            "en": "Around 1720, Uherské Hradiště stood as a formidable Baroque fortress ringed by star-shaped bastions and water-filled moats."
+            "cs": "Na detailním plánu Norberta Wenzela von Linck z roku 1716 vidíš skutečný tvar barokní pevnosti Uherského Hradiště — hvězdicové bastiony i ramena řeky Moravy.",
+            "en": "Norbert Wenzel von Linck's 1716 plan reveals the actual footprint of Uherské Hradiště's Baroque fortress — star bastions wrapped in loops of the Morava River."
           },
           "tts_text": {
-            "cs": "Okolo roku sedmnáct set dvacet mělo Uherské Hradiště podobu nedobytné barokní pevnosti obehnané hvězdicovými bastiony a vodními příkopy."
+            "cs": "Na detailním plánu Norberta Wenzela von Linck z roku sedmnáct set šestnáct vidíš skutečný tvar barokní pevnosti Uherského Hradiště, hvězdicové bastiony i ramena řeky Moravy."
           },
-          "search_terms": ["1720", "barokní", "pevnost", "bastiony", "příkopy", "hradby", "fortress", "bastions", "moat", "ungarish hradisch"],
-          "citation_ids": ["cit_uh_gis", "cit_sketchfab_1720"]
+          "search_terms": ["1716", "1720", "Linck", "barokní", "pevnost", "bastiony", "příkopy", "hradby", "fortress", "bastions", "moat", "ungarish hradisch"],
+          "citation_ids": ["cit_linck_1716", "cit_sketchfab_1720"]
         },
         {
           "id": "c2",
           "text": {
-            "cs": "Uvnitř hradeb udávala rytmus Masarykova náměstí monumentální Jezuitská kolej — dnešní Reduta — spolu s kostelem sv. Františka Xaverského.",
-            "en": "Inside the ramparts, Masaryk Square was anchored by the monumental Jesuit College — today's Reduta — beside the Church of St. Francis Xavier."
+            "cs": "V Linckově legendě má Jezuitský kostel a kolej (dnešní Reduta) číslo 5, farní kostel číslo 4, radnice s věží číslo 7 a františkánský klášter číslo 6.",
+            "en": "On Linck's numbered legend, the Jesuit Church and College (today's Reduta) is marked 5, the parish church 4, Town Hall & tower 7, and the Franciscan monastery 6."
           },
           "tts_text": {
-            "cs": "Uvnitř hradeb udávala rytmus Masarykova náměstí monumentální Jezuitská kolej, dnešní Reduta, spolu s kostelem svatého Františka Xaverského."
+            "cs": "V Linckově legendě má Jezuitský kostel a kolej, dnešní Reduta, číslo pět, farní kostel číslo čtyři, radnice s věží číslo sedm a františkánský klášter číslo šest."
           },
-          "search_terms": ["Reduta", "Jezuitská kolej", "Františka Xaverského", "Masarykovo náměstí", "Jesuit College", "square", "baroque church"],
-          "citation_ids": ["cit_uh_gis"]
+          "search_terms": ["Reduta", "Jezuitská kolej", "Františka Xaverského", "Masarykovo náměstí", "radnice", "klášter", "Jesuit College", "square", "baroque church"],
+          "citation_ids": ["cit_linck_1716", "cit_uh_gis"]
         },
         {
           "id": "c3",
           "text": {
-            "cs": "Odtud můžeš vyrazit dvěma směry: vrátit se k roku 1257 na královský ostrov, nebo projít dnešním festivalovým srdcem města.",
-            "en": "From here, take either path: step back to the 1257 royal river island, or fast-forward into the square's modern festival life."
+            "cs": "Odtud můžeš vyrazit dvěma směry: vrátit se ke kořenům roku 1257 a středověké pečeti, nebo porovnat proměnu města na Stabilním katastru 1827 i panoramatu 1905.",
+            "en": "From here, explore two paths: return to the 1257 royal river island and medieval seal, or compare the city in the 1827 Imperial Cadastre and 1905 skyline."
           },
-          "search_terms": ["1257", "ostrov", "festivaly", "rozcestí", "island", "festivals"],
-          "citation_ids": ["cit_uh_gis"]
+          "search_terms": ["1257", "1827", "1905", "ostrov", "katastr", "pečeť", "island", "cadastre"],
+          "citation_ids": ["cit_mza_1827", "cit_uh_gis"]
         }
       ],
       "keyframes": [
@@ -110,21 +142,21 @@
           "at_cue_id": "c1",
           "era_id": "era_1720",
           "era_blend": 1.0,
-          "camera": { "x": 500, "y": 500, "zoom": 1.1 },
+          "camera": { "x": 455, "y": 465, "zoom": 1.05 },
           "transition_ms": 900
         },
         {
           "at_cue_id": "c2",
           "era_id": "era_1720",
           "era_blend": 1.0,
-          "camera": { "x": 455, "y": 495, "zoom": 1.45 },
+          "camera": { "x": 385, "y": 415, "zoom": 1.48 },
           "transition_ms": 1100
         },
         {
           "at_cue_id": "c3",
           "era_id": "era_1720",
           "era_blend": 1.0,
-          "camera": { "x": 500, "y": 500, "zoom": 1.15 },
+          "camera": { "x": 455, "y": 465, "zoom": 1.08 },
           "transition_ms": 900
         }
       ],
@@ -141,28 +173,50 @@
           "embed_url": "https://sketchfab.com/models/4fef067b637746289f5d9ff22c20fec2/embed?ui_theme=light&dnt=1",
           "source_url": "https://sketchfab.com/3d-models/none-4fef067b637746289f5d9ff22c20fec2",
           "glb_asset": null,
-          "poster_asset": "images/city-center/fortress-1720-poster.svg",
+          "poster_asset": "maps/uh-1716-plan.jpg",
           "description": {
-            "cs": "Přibližná 3D rekonstrukce podoby Uherského Hradiště okolo roku 1720 s hradbami a bastiony. V budoucnu ji doplníme o další skeny a vrstvy.",
-            "en": "Approximate 3D reconstruction of Uherské Hradiště around 1720 showing ramparts and bastions. Future iterations will add local .glb scans and older layers."
+            "cs": "Přibližná 3D rekonstrukce Uherského Hradiště okolo roku 1720 od Pechacka (@pechy.v) vedle skutečného Linckova plánu z roku 1716.",
+            "en": "Approximate 3D reconstruction of Uherské Hradiště circa 1720 by Pechacek (@pechy.v), paired with Linck's authentic 1716 plan."
           },
           "attribution": "Pechacek (@pechy.v) — Ungarish Hradisch ~1720",
           "license": "Sketchfab Standard Embed (non-downloadable)",
-          "citation_ids": ["cit_sketchfab_1720"]
+          "citation_ids": ["cit_sketchfab_1720", "cit_linck_1716"]
+        },
+        {
+          "id": "hs_skyline_then_now",
+          "kind": "then_now",
+          "at_cue_id": "c2",
+          "label": {
+            "cs": "Panorama města: 1716 vs. 1905",
+            "en": "Town Skyline: 1716 vs. 1905"
+          },
+          "before_asset": "images/city-center/linck-1716-panorama.jpg",
+          "after_asset": "images/city-center/panorama-1905.jpg",
+          "before_label": {
+            "cs": "Linck 1716 (pevnost)",
+            "en": "Linck 1716 (fortress)"
+          },
+          "after_label": {
+            "cs": "Pohlednice 1905",
+            "en": "1905 Postcard"
+          },
+          "attribution": "Norbert Wenzel von Linck (1716) & Wikimedia Commons (1905)",
+          "license": "Public domain",
+          "citation_ids": ["cit_linck_1716", "cit_postcard_1905"]
         },
         {
           "id": "hs_reduta_callout",
           "kind": "callout",
           "at_cue_id": "c2",
           "label": {
-            "cs": "Stará radnice a Reduta",
-            "en": "Old Town Hall & Reduta"
+            "cs": "Legenda plánu 1716 (body 4–7)",
+            "en": "1716 Plan Legend (items 4–7)"
           },
           "body": {
-            "cs": "Komplex bývalé jezuitské koleje (Reduta) tvoří společně s barokním kostelem dominantu západní strany náměstí. Na protější straně stála historická radnice, která připomíná královské městské právo od 13. století.",
-            "en": "The former Jesuit College (Reduta) and its Baroque church anchor the square's western facade. Across the square, the historic town hall recalls royal municipal privileges dating back to the 13th century."
+            "cs": "Bod 4: Farní kostel (die Pfarr Kirchen) · Bod 5: Jezuitský kostel a kolej / dnešní Reduta (Jesuiter Kirchen und Collegio) · Bod 6: Františkánský klášter · Bod 7: Radnice s věží (das Rath Hauß und Thurn). Na pravém okraji malované veduty dokonce stojí hrad Buchlov!",
+            "en": "Item 4: Parish church (die Pfarr Kirchen) · Item 5: Jesuit Church & College / today's Reduta · Item 6: Franciscan monastery · Item 7: Town Hall & tower. On the far right horizon of Linck's painted view you can even spot Buchlov Castle!"
           },
-          "citation_ids": ["cit_uh_gis"]
+          "citation_ids": ["cit_linck_1716"]
         }
       ],
       "choices": [
@@ -170,16 +224,16 @@
           "id": "branch_1257",
           "target_node_id": "island-1257",
           "label": {
-            "cs": "Zpět k založení 1257 a královskému ostrovu",
-            "en": "Back to the 1257 royal river island"
+            "cs": "Zpět k založení 1257 a středověké pečeti",
+            "en": "Back to 1257 founding & medieval seal"
           }
         },
         {
           "id": "branch_today",
           "target_node_id": "living-square",
           "label": {
-            "cs": "Živé náměstí: LFŠ, slavnosti a Reduta dnes",
-            "en": "Living Square: Film School, festivals & Reduta today"
+            "cs": "Stabilní katastr 1827 & živé náměstí dnes",
+            "en": "1827 Imperial Cadastre & living square today"
           }
         }
       ]
@@ -187,8 +241,8 @@
     {
       "id": "island-1257",
       "title": {
-        "cs": "Královský ostrov 1257",
-        "en": "Royal River Island 1257"
+        "cs": "Královský ostrov 1257 & pečeť 1322",
+        "en": "Royal River Island 1257 & 1322 Seal"
       },
       "audio": {
         "cs": {
@@ -208,19 +262,19 @@
         {
           "id": "c1",
           "text": {
-            "cs": "Ještě před barokními bastiony založil roku 1257 král Přemysl Otakar II. na ostrově v řece Moravě opevněné královské město.",
-            "en": "Long before the Baroque bastions, King Přemysl Otakar II founded a fortified royal town in 1257 on an island in the Morava River."
+            "cs": "Ještě před barokními bastiony založil roku 1257 král Přemysl Otakar II. na ostrově v řece Moravě opevněné královské město — jeho nejstarší znak zachycuje pečeť z roku 1322.",
+            "en": "Long before the Baroque bastions, King Přemysl Otakar II founded a fortified royal town in 1257 on an island in the Morava River — echoed on the 1322 town seal."
           },
           "tts_text": {
-            "cs": "Ještě před barokními bastiony založil roku dvanáct set padesát sedm král Přemysl Otakar druhý na ostrově v řece Moravě opevněné královské město."
+            "cs": "Ještě před barokními bastiony založil roku dvanáct set padesát sedm král Přemysl Otakar druhý na ostrově v řece Moravě opevněné královské město. Jeho nejstarší znak zachycuje pečeť z roku třináct set dvacet dva."
           },
-          "search_terms": ["1257", "Přemysl Otakar", "založení", "založeno", "founded", "královské město", "ostrov", "Nový Velehrad", "Morava"],
+          "search_terms": ["1257", "1322", "pečeť", "Přemysl Otakar", "založení", "založeno", "founded", "královské město", "ostrov", "Nový Velehrad", "Morava", "seal"],
           "citation_ids": ["cit_mza_1257", "cit_uh_gis"]
         },
         {
           "id": "c2",
           "text": {
-            "cs": "Řeka a bažiny tvořily přirozenou hradbu proti nájezdům od východu; každodenní život uvnitř města dokládají třeba dochované historické kachle ve sbírkách Slováckého muzea.",
+            "cs": "Řeka a bažiny tvořily přirozenou hradbu proti nájezdům od východu; každodenní život uvnitř města dokládají dochované historické kachle ve sbírkách Slováckého muzea.",
             "en": "The river and marshlands formed a natural shield against eastern raids; everyday life inside the town is preserved in digitized artifacts like historical stove tiles at the Slovácko Museum."
           },
           "search_terms": ["kachel", "kachle", "Slovácké muzeum", "archeologie", "bažiny", "ochrana", "stove tile", "museum", "artifact"],
@@ -232,14 +286,14 @@
           "at_cue_id": "c1",
           "era_id": "era_1257",
           "era_blend": 1.0,
-          "camera": { "x": 500, "y": 500, "zoom": 1.05 },
+          "camera": { "x": 500, "y": 500, "zoom": 0.98 },
           "transition_ms": 1100
         },
         {
           "at_cue_id": "c2",
-          "era_id": "era_1257",
+          "era_id": "era_1720",
           "era_blend": 1.0,
-          "camera": { "x": 495, "y": 480, "zoom": 1.3 },
+          "camera": { "x": 455, "y": 465, "zoom": 1.05 },
           "transition_ms": 1000
         }
       ],
@@ -256,7 +310,7 @@
           "embed_url": "https://sketchfab.com/models/d22dffcde4e946eeb280344913ab62de/embed?ui_theme=light&dnt=1",
           "source_url": "https://sketchfab.com/3d-models/none-d22dffcde4e946eeb280344913ab62de",
           "glb_asset": null,
-          "poster_asset": "images/city-center/kachel-poster.svg",
+          "poster_asset": "images/city-center/medieval-model.jpg",
           "description": {
             "cs": "Skutečný 3D sken sbírkového předmětu Slováckého muzea v Uherském Hradišti — ukázka, jak propojujeme městskou mapu s digitalizovanými exponáty.",
             "en": "Real digitized 3D artifact scan from the Slovácko Museum in Uherské Hradiště — showing how local museum collections plug straight into the tour."
@@ -271,8 +325,8 @@
           "id": "from_1257_to_today",
           "target_node_id": "living-square",
           "label": {
-            "cs": "Přeskočit do dnešního centra",
-            "en": "Jump forward to today's city center"
+            "cs": "Stabilní katastr 1827 & dnešní centrum",
+            "en": "1827 Imperial Cadastre & today's center"
           }
         }
       ]
@@ -280,8 +334,8 @@
     {
       "id": "living-square",
       "title": {
-        "cs": "Živé náměstí dnes",
-        "en": "The Living Square Today"
+        "cs": "Stabilní katastr 1827 & živé náměstí",
+        "en": "1827 Cadastre & The Living Square"
       },
       "audio": {
         "cs": {
@@ -301,11 +355,11 @@
         {
           "id": "c1",
           "text": {
-            "cs": "Po zrušení pevnosti v 19. století se město otevřelo do okolí — hradby vystřídaly parky, školy i železnice, ale půdorys centra zůstal.",
-            "en": "After the fortress was decommissioned in the 19th century, the town opened outward — ramparts gave way to parks and streets, yet the central plan endured."
+            "cs": "Na Stabilním katastru z roku 1827 z Moravského zemského archivu už rozpoznáš každou parcelu, dvorek i zahradu — hradby postupně ustoupily městským blokům.",
+            "en": "On the 1827 Imperial Cadastre from the Moravian Provincial Archives, every house plot, courtyard, and garden emerges clearly as ramparts gradually yielded to city blocks."
           },
-          "search_terms": ["19. století", "parky", "železnice", "proměna", "půdorys", "ramparts", "19th century", "transformation"],
-          "citation_ids": ["cit_uh_gis"]
+          "search_terms": ["1827", "katastr", "Stabilní katastr", "MZA", "parcely", "19. století", "parky", "železnice", "proměna", "půdorys", "cadastre", "ramparts", "19th century", "transformation"],
+          "citation_ids": ["cit_mza_1827", "cit_uh_gis"]
         },
         {
           "id": "c2",
@@ -322,14 +376,14 @@
           "at_cue_id": "c1",
           "era_id": "era_1900",
           "era_blend": 1.0,
-          "camera": { "x": 505, "y": 510, "zoom": 1.15 },
+          "camera": { "x": 495, "y": 485, "zoom": 1.1 },
           "transition_ms": 1000
         },
         {
           "at_cue_id": "c2",
           "era_id": "era_today",
           "era_blend": 1.0,
-          "camera": { "x": 500, "y": 500, "zoom": 1.25 },
+          "camera": { "x": 500, "y": 500, "zoom": 1.1 },
           "transition_ms": 1000
         }
       ],
@@ -339,22 +393,22 @@
           "kind": "then_now",
           "at_cue_id": "c2",
           "label": {
-            "cs": "Náměstí: pevnost ~1720 vs. dnes",
-            "en": "Square: Fortress ~1720 vs. Today"
+            "cs": "Panorama města: 1716 vs. 1905",
+            "en": "Town Skyline: 1716 vs. 1905"
           },
-          "before_asset": "images/city-center/square-1720.svg",
-          "after_asset": "images/city-center/square-today.svg",
+          "before_asset": "images/city-center/linck-1716-panorama.jpg",
+          "after_asset": "images/city-center/panorama-1905.jpg",
           "before_label": {
-            "cs": "~1720 Pevnost",
-            "en": "~1720 Fortress"
+            "cs": "Linck 1716",
+            "en": "Linck 1716"
           },
           "after_label": {
-            "cs": "Dnes (Festivaly)",
-            "en": "Today (Festivals)"
+            "cs": "Pohlednice 1905",
+            "en": "1905 Postcard"
           },
-          "attribution": "KrokyHradistem schematic architectural comparison (MIT)",
-          "license": "MIT — Original project illustration",
-          "citation_ids": ["cit_uh_gis", "cit_sketchfab_1720"]
+          "attribution": "Norbert Wenzel von Linck (1716) & Wikimedia Commons (1905)",
+          "license": "Public domain",
+          "citation_ids": ["cit_linck_1716", "cit_postcard_1905"]
         }
       ],
       "choices": []

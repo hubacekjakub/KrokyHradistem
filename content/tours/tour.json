@@ -9,37 +9,37 @@
   "eras": [
     {
       "id": "era_1257",
-      "year": 1257,
+      "year": 1322,
       "label": {
-        "cs": "Královský ostrov 1257",
-        "en": "Royal Island 1257"
+        "cs": "Středověká pečeť (1322)",
+        "en": "Medieval Town Seal (1322)"
       },
-      "layer_asset": "maps/uh-1257.svg"
+      "layer_asset": "maps/uh-1322.jpg"
     },
     {
       "id": "era_1720",
-      "year": 1720,
+      "year": 1716,
       "label": {
-        "cs": "Barokní pevnost ~1720",
-        "en": "Baroque Fortress ~1720"
+        "cs": "Pevnost — Linckův plán 1716",
+        "en": "Fortress — Linck Plan 1716"
       },
-      "layer_asset": "maps/uh-1720.svg"
+      "layer_asset": "maps/uh-1716-plan.jpg"
     },
     {
       "id": "era_1900",
-      "year": 1900,
+      "year": 1827,
       "label": {
-        "cs": "20. století",
-        "en": "20th Century"
+        "cs": "Stabilní katastr (MZA 1827)",
+        "en": "Imperial Cadastre (MZA 1827)"
       },
-      "layer_asset": "maps/uh-1900.svg"
+      "layer_asset": "maps/uh-1827-mza.jpg"
     },
     {
       "id": "era_today",
       "year": 2026,
       "label": {
-        "cs": "Dnes",
-        "en": "Today"
+        "cs": "Dnes · Festivalové centrum",
+        "en": "Today · Festival Center"
       },
       "layer_asset": "maps/uh-today.svg"
     }
@@ -48,16 +48,16 @@
     {
       "id": "highlights-city-center",
       "label": {
-        "cs": "Historické centrum ~1720 (Start)",
-        "en": "Historic Center ~1720 (Start)"
+        "cs": "Historické centrum (Linck 1716)",
+        "en": "Historic Center (Linck 1716)"
       },
       "stop_ids": ["city-center"]
     },
     {
       "id": "fortress-to-festivals",
       "label": {
-        "cs": "Od bastionů k festivalům",
-        "en": "From Bastions to Festivals"
+        "cs": "Od bastionů ke katastru 1827",
+        "en": "From Bastions to the 1827 Cadastre"
       },
       "stop_ids": ["city-center"]
     }
