@@ -82,11 +82,19 @@
     },
     {
       "id": "cit_cuzk_open_data",
-      "title": "Ortofoto ČR & Základní topografická mapa ČR 1 : 10 000 (ZTM10)",
+      "title": "Ortofoto ČR, ZTM10, DMP 1G, DMR 5G & INSPIRE Budovy",
       "publisher": "Český úřad zeměměřický a katastrální (ČÚZK)",
       "year": 2026,
       "url": "https://geoprohlizec.cuzk.cz/",
       "license": "CC BY 4.0"
+    },
+    {
+      "id": "cit_mapy_3d",
+      "title": "Mapy.com — 3D fotogrammetrická mapa Uherského Hradiště (TopGis / Melown)",
+      "publisher": "Seznam.cz / Mapy.com",
+      "year": 2026,
+      "url": "https://mapy.com/cs/letecka?m3d=1&x=17.4596&y=49.0697&z=17&pitch=50&yaw=20",
+      "license": "Official Mapy.com frame=1 Embed"
     }
   ],
   "map_landmarks": [
@@ -303,6 +311,50 @@
           "citation_ids": ["cit_linck_1716", "cit_postcard_1905"]
         },
         {
+          "id": "hs_intro_city_mapy_3d",
+          "kind": "model_3d",
+          "at_cue_id": "c3",
+          "label": {
+            "cs": "3D fotogrammetrie města dnes (Mapy.com)",
+            "en": "3D City Photogrammetry Today (Mapy.com)"
+          },
+          "provider": "mapy",
+          "embed_url": "https://mapy.com/cs/letecka?m3d=1&x=17.4596&y=49.0694&z=18&pitch=52&yaw=22&frame=1",
+          "source_url": "https://mapy.com/cs/letecka?m3d=1&x=17.4596&y=49.0694&z=18&pitch=52&yaw=22",
+          "glb_asset": null,
+          "poster_asset": "maps/uh-today-ortofoto.webp",
+          "thumb_asset": "maps/uh-today-ortofoto-thumb.webp",
+          "description": {
+            "cs": "Skutečný letecký fotogrammetrický 3D sken Uherského Hradiště včetně textur fasád, střech, kostelních věží i stromů (TopGis / Mapy.com) — přímé srovnání s barokním modelem ~1720.",
+            "en": "Real aerial photogrammetric 3D scan of Uherské Hradiště with textured facades, roofs, church spires, and trees (TopGis / Mapy.com) — compare directly with the ~1720 fortress model."
+          },
+          "attribution": "Seznam.cz / Mapy.com & TopGis",
+          "license": "Official Mapy.com frame=1 Embed",
+          "citation_ids": ["cit_mapy_3d"]
+        },
+        {
+          "id": "hs_intro_city_cuzk_glb",
+          "kind": "model_3d",
+          "at_cue_id": "c3",
+          "label": {
+            "cs": "Offline 3D model města (ČÚZK LiDAR .glb)",
+            "en": "Offline 3D City Model (ČÚZK LiDAR .glb)"
+          },
+          "provider": "glb",
+          "embed_url": null,
+          "source_url": "https://geoprohlizec.cuzk.cz/",
+          "glb_asset": "models/uh-city-today.glb",
+          "poster_asset": "maps/uh-today-ortofoto.webp",
+          "thumb_asset": "maps/uh-today-ortofoto-thumb.webp",
+          "description": {
+            "cs": "Vlastní 1,1 MB architektonický 3D model 804 budov v historickém centru vygenerovaný z otevřených dat ČÚZK (INSPIRE půdorysy + LiDAR DMP 1G/DMR 5G + textura Ortofoto ČR). Běží lokálně bez cizího UI.",
+            "en": "Self-hosted 1.1 MB architectural 3D diorama of 804 historic-core buildings built from ČÚZK Open Data (INSPIRE footprints + LiDAR DMP 1G/DMR 5G + Ortofoto ČR textures). Runs locally with zero third-party UI."
+          },
+          "attribution": "© ČÚZK — INSPIRE BU + DMP 1G + DMR 5G + Ortofoto",
+          "license": "CC BY 4.0",
+          "citation_ids": ["cit_cuzk_open_data"]
+        },
+        {
           "id": "hs_reduta_callout",
           "kind": "callout",
           "at_cue_id": "c2",
@@ -487,6 +539,50 @@
         }
       ],
       "hotspots": [
+        {
+          "id": "hs_city_mapy_3d",
+          "kind": "model_3d",
+          "at_cue_id": "c2",
+          "label": {
+            "cs": "3D fotogrammetrie města (Mapy.com)",
+            "en": "3D City Photogrammetry (Mapy.com)"
+          },
+          "provider": "mapy",
+          "embed_url": "https://mapy.com/cs/letecka?m3d=1&x=17.4596&y=49.0694&z=18&pitch=52&yaw=22&frame=1",
+          "source_url": "https://mapy.com/cs/letecka?m3d=1&x=17.4596&y=49.0694&z=18&pitch=52&yaw=22",
+          "glb_asset": null,
+          "poster_asset": "maps/uh-today-ortofoto.webp",
+          "thumb_asset": "maps/uh-today-ortofoto-thumb.webp",
+          "description": {
+            "cs": "Skutečný letecký fotogrammetrický 3D sken Uherského Hradiště včetně textur fasád, střech, kostelních věží i zeleně (TopGis / Mapy.com). Přepínej pohledy níže.",
+            "en": "Real aerial photogrammetric 3D mesh of Uherské Hradiště with textured facades, roofs, spires, and trees (TopGis / Mapy.com). Switch camera presets below."
+          },
+          "attribution": "Seznam.cz / Mapy.com & TopGis",
+          "license": "Official Mapy.com frame=1 Embed",
+          "citation_ids": ["cit_mapy_3d"]
+        },
+        {
+          "id": "hs_city_cuzk_glb",
+          "kind": "model_3d",
+          "at_cue_id": "c2",
+          "label": {
+            "cs": "Offline 3D model města (ČÚZK LiDAR .glb)",
+            "en": "Offline 3D City Model (ČÚZK LiDAR .glb)"
+          },
+          "provider": "glb",
+          "embed_url": null,
+          "source_url": "https://geoprohlizec.cuzk.cz/",
+          "glb_asset": "models/uh-city-today.glb",
+          "poster_asset": "maps/uh-today-ortofoto.webp",
+          "thumb_asset": "maps/uh-today-ortofoto-thumb.webp",
+          "description": {
+            "cs": "Vlastní 1,1 MB interaktivní 3D model 804 budov v centru (16 866 trojúhelníků) vygenerovaný z otevřených dat ČÚZK: katastrální půdorysy, LiDAR výšky DMP 1G/DMR 5G a textura Ortofoto ČR.",
+            "en": "Self-hosted 1.1 MB interactive 3D diorama of 804 downtown buildings (16,866 triangles) generated from ČÚZK Open Data: cadastral footprints, LiDAR DMP 1G/DMR 5G heights, and Ortofoto ČR textures."
+          },
+          "attribution": "© ČÚZK — INSPIRE BU + DMP 1G + DMR 5G + Ortofoto",
+          "license": "CC BY 4.0",
+          "citation_ids": ["cit_cuzk_open_data"]
+        },
         {
           "id": "hs_center_then_now",
           "kind": "then_now",

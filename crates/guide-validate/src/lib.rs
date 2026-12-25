@@ -541,6 +541,17 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
                                 let glb = glb_asset.as_deref().unwrap_or("");
                                 ensure_asset_exists(assets_dir, glb, &format!("hotspot.{}.glb_asset", hs.id()))?;
                             }
+                            Model3dProvider::Mapy => {
+                                let url = embed_url.as_deref().unwrap_or("");
+                                if !url.starts_with("https://mapy.com/")
+                                    && !url.starts_with("https://frame.mapy.cz/")
+                                {
+                                    bail!(
+                                        "hotspot '{}' (mapy) must have valid embed_url starting with https://mapy.com/ or https://frame.mapy.cz/",
+                                        hs.id()
+                                    );
+                                }
+                            }
                         }
                     }
                 }

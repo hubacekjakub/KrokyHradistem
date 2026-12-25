@@ -29,6 +29,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg}'],
+        globIgnores: ['**/model-viewer-*.js'],
         runtimeCaching: [
           {
             urlPattern: /\/assets\//,

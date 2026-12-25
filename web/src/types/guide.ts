@@ -133,7 +133,7 @@ export type Hotspot =
       id: string;
       at_cue_id: string;
       label: LocalizedText;
-      provider: 'sketchfab' | 'glb';
+      provider: 'sketchfab' | 'glb' | 'mapy';
       embed_url?: string | null;
       source_url?: string | null;
       glb_asset?: string | null;

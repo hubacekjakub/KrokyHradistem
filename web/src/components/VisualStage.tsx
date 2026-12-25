@@ -1,6 +1,11 @@
-import { useState } from 'preact/hooks';
+import { Suspense, lazy } from 'preact/compat';
+import { useEffect, useState } from 'preact/hooks';
 import { assetUrl } from '../api/client';
 import type { Hotspot, Lang } from '../types/guide';
+
+const GlbViewer = lazy(() =>
+  import('./GlbViewer').then((m) => ({ default: m.GlbViewer })),
+);
 
 interface VisualStageProps {
   lang: Lang;
@@ -8,9 +13,63 @@ interface VisualStageProps {
   onBackToMap: () => void;
 }
 
+interface MapyPreset {
+  id: string;
+  label: { cs: string; en: string };
+  x: number;
+  y: number;
+  z: number;
+  pitch: number;
+  yaw: number;
+}
+
+const MAPY_PRESETS: MapyPreset[] = [
+  {
+    id: 'square-reduta',
+    label: { cs: 'Masarykovo nám. & Reduta', en: 'Masaryk Sq. & Reduta' },
+    x: 17.4596,
+    y: 49.0694,
+    z: 18,
+    pitch: 52,
+    yaw: 22,
+  },
+  {
+    id: 'marianske',
+    label: { cs: 'Mariánské nám. & Klášter', en: 'Mariánské Sq. & Monastery' },
+    x: 17.4608,
+    y: 49.0706,
+    z: 18,
+    pitch: 50,
+    yaw: -38,
+  },
+  {
+    id: 'island-overview',
+    label: { cs: 'Celý ostrov a Morava', en: 'Whole Island & Morava' },
+    x: 17.4598,
+    y: 49.0697,
+    z: 16.5,
+    pitch: 44,
+    yaw: 12,
+  },
+];
+
+function buildMapyEmbedUrl(lang: Lang, preset: MapyPreset): string {
+  const locale = lang === 'cs' ? 'cs' : 'en';
+  return `https://mapy.com/${locale}/letecka?m3d=1&x=${preset.x}&y=${preset.y}&z=${preset.z}&pitch=${preset.pitch}&yaw=${preset.yaw}&frame=1`;
+}
+
 export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
   const [sliderPct, setSliderPct] = useState(50);
   const [loadEmbed, setLoadEmbed] = useState(true);
+  const [mapyPresetId, setMapyPresetId] = useState(MAPY_PRESETS[0].id);
+
+  // Reset embed visibility when switching hotspots
+  useEffect(() => {
+    setLoadEmbed(true);
+  }, [hotspot.id]);
+
+  const activeMapyPreset =
+    MAPY_PRESETS.find((p) => p.id === mapyPresetId) ?? MAPY_PRESETS[0];
 
   return (
     <div class="visual-stage">
@@ -31,7 +90,49 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
 
         {hotspot.kind === 'model_3d' && (
           <>
-            {hotspot.provider === 'sketchfab' && hotspot.embed_url && loadEmbed ? (
+            {hotspot.provider === 'glb' && hotspot.glb_asset && loadEmbed ? (
+              <Suspense
+                fallback={
+                  <img
+                    src={assetUrl(hotspot.poster_asset)}
+                    alt={hotspot.label[lang]}
+                    class="sketchfab-frame"
+                    style={{ objectFit: 'cover' }}
+                  />
+                }
+              >
+                <GlbViewer
+                  src={assetUrl(hotspot.glb_asset)}
+                  poster={assetUrl(hotspot.poster_asset)}
+                  alt={hotspot.label[lang]}
+                  lang={lang}
+                />
+              </Suspense>
+            ) : hotspot.provider === 'mapy' && loadEmbed ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <iframe
+                  key={`${lang}-${activeMapyPreset.id}`}
+                  title={hotspot.label[lang]}
+                  class="sketchfab-frame"
+                  src={buildMapyEmbedUrl(lang, activeMapyPreset)}
+                  allow="fullscreen; accelerometer; gyroscope"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {MAPY_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      class={`pill-btn ${activeMapyPreset.id === preset.id ? 'pill-btn-slate' : ''}`}
+                      onClick={() => setMapyPresetId(preset.id)}
+                    >
+                      {preset.label[lang]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : hotspot.provider === 'sketchfab' && hotspot.embed_url && loadEmbed ? (
               <iframe
                 title={hotspot.label[lang]}
                 class="sketchfab-frame"
@@ -52,17 +153,15 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
               {hotspot.description[lang]}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-              {hotspot.provider === 'sketchfab' && (
-                <button type="button" class="pill-btn" onClick={() => setLoadEmbed((v) => !v)}>
-                  {loadEmbed
-                    ? lang === 'cs'
-                      ? 'Zobrazit náhradní plán / obrázek'
-                      : 'Show fallback archival image'
-                    : lang === 'cs'
-                      ? 'Načíst interaktivní 3D'
-                      : 'Load interactive 3D'}
-                </button>
-              )}
+              <button type="button" class="pill-btn" onClick={() => setLoadEmbed((v) => !v)}>
+                {loadEmbed
+                  ? lang === 'cs'
+                    ? 'Zobrazit náhradní plán / obrázek'
+                    : 'Show fallback archival image'
+                  : lang === 'cs'
+                    ? 'Načíst interaktivní 3D'
+                    : 'Load interactive 3D'}
+              </button>
               {hotspot.source_url && (
                 <a
                   href={hotspot.source_url}
@@ -71,7 +170,17 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
                   class="pill-btn pill-btn-slate"
                   style={{ textDecoration: 'none' }}
                 >
-                  {lang === 'cs' ? 'Otevřít na Sketchfabu ↗' : 'View on Sketchfab ↗'}
+                  {hotspot.provider === 'mapy'
+                    ? lang === 'cs'
+                      ? 'Otevřít na Mapy.com ↗'
+                      : 'Open on Mapy.com ↗'
+                    : hotspot.provider === 'glb'
+                      ? lang === 'cs'
+                        ? 'ČÚZK Geoportál ↗'
+                        : 'ČÚZK Geoportal ↗'
+                      : lang === 'cs'
+                        ? 'Otevřít na Sketchfabu ↗'
+                        : 'View on Sketchfab ↗'}
                 </a>
               )}
             </div>

@@ -151,6 +151,7 @@ pub struct MapKeyframe {
 pub enum Model3dProvider {
     Sketchfab,
     Glb,
+    Mapy,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]

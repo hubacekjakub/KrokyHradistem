@@ -31,6 +31,8 @@ Rendered via official **Sketchfab `<iframe>` embeds** (lazy-loaded on demand ins
 | **Ungarish Hradisch (Uherské Hradiště ~1720)** | Pechacek (`@pechy.v`) | [Sketchfab `4fef067b637746289f5d9ff22c20fec2`](https://sketchfab.com/3d-models/none-4fef067b637746289f5d9ff22c20fec2) | Stop 1 `hs_fortress_1720_3d` embed | Sketchfab Standard Embed (non-downloadable). Approximate visualization of Uherské Hradiště circa 1720. |
 | **Kachel (Historical Stove Tile)** | Slovácké muzeum v Uherském Hradišti (`@slovackemuzeum`) | [Sketchfab `d22dffcde4e946eeb280344913ab62de`](https://sketchfab.com/3d-models/none-d22dffcde4e946eeb280344913ab62de) | Stop 1 `hs_kachel_3d` embed | Sketchfab Standard Embed (non-downloadable). Digitized museum collection object. |
 | **Gombík (Great Moravian / Historical Button)** | Slovácké muzeum v Uherském Hradišti (`@slovackemuzeum`) | [Sketchfab `88b92658404c419cbc549bde415d101d`](https://sketchfab.com/3d-models/none-88b92658404c419cbc549bde415d101d) | Cataloged for Phase 3 Stop 3 (*Slovácké muzeum*) | Sketchfab Standard Embed (non-downloadable). Digitized museum collection object. |
+| **Uherské Hradiště 3D Photogrammetry** | Seznam.cz / Mapy.com & TopGis (Melown) | [Mapy.com 3D](https://mapy.com/cs/letecka?m3d=1&x=17.4596&y=49.0697&z=17&pitch=50&yaw=20) | Stop 1 `hs_city_mapy_3d` / `hs_intro_city_mapy_3d` | Official Mapy.com `frame=1` Embed (full aerial facade & roof photogrammetry, not redistributed). |
+| **Offline 3D City Diorama (`assets/models/uh-city-today.glb`)** | Generated via `tools/build_city_3d.py` from © ČÚZK Open Data | [Geoprohlížeč ČÚZK](https://geoprohlizec.cuzk.cz/) | Stop 1 `hs_city_cuzk_glb` / `hs_intro_city_cuzk_glb` | **CC BY 4.0** — 804 buildings, 16,866 tris, 1.12 MB (INSPIRE BU + DMP 1G + DMR 5G + Ortofoto ČR). |
 
 ## 4. Machine Learning & Voiceover Models
 - **Phase 1–2 Audio Mode:** Timed transcripts + procedural Web Audio ambient soundscapes (zero machine-generated voice files yet).
@@ -39,5 +41,5 @@ Rendered via official **Sketchfab `<iframe>` embeds** (lazy-loaded on demand ins
 
 ## 5. Open-Source Build & Runtime Libraries
 - Build-time validator/exporter (`guide-validate`): `clap`, `serde`, `serde_json`, `schemars`, `anyhow`, `sha2`, `hex`.
-- Frontend PWA (`web/`): `preact`, `vite`, `vite-plugin-pwa`, `typescript`, `vitest`.
-- Python tooling (`tools/`): `Pillow` (WebP optimization) + stdlib `urllib` (`fetch_cuzk_maps.py`, `sync_events.py`).
+- Frontend PWA (`web/`): `preact`, `@google/model-viewer` (Apache 2.0, lazy-loaded), `vite`, `vite-plugin-pwa`, `typescript`, `vitest`.
+- Python tooling (`tools/`): `Pillow` (WebP optimization), `numpy` (`build_city_3d.py`), stdlib `urllib` (`fetch_cuzk_maps.py`, `sync_events.py`).

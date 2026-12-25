@@ -272,13 +272,13 @@ export function ComparePage({ lang, onToggleLang, onBack }: ComparePageProps) {
           </section>
         )}
 
-        {/* Blender 3D Scan-to-Web Budget Summary */}
+        {/* Live 3D City Model & Blender Budget Summary */}
         <section class="compare-3d-strip">
-          <strong>{lang === 'cs' ? '3D Pipeline (Blender → Web .glb)' : '3D Pipeline (Blender → Web .glb)'}</strong>
+          <strong>{lang === 'cs' ? '3D modely města (Live .glb + Mapy.com 3D)' : '3D City Models (Live .glb + Mapy.com 3D)'}</strong>
           <span>
             {lang === 'cs'
-              ? 'mobile: ≤ 25k tris · 1024px WebP + Draco (0.5–2 MB)  |  desktop: ≤ 60k tris · 2048px (2–5 MB)  |  hero: ≤ 100k tris · KTX2 GPU VRAM (4–8 MB)'
-              : 'mobile: ≤ 25k tris · 1024px WebP + Draco (0.5–2 MB)  |  desktop: ≤ 60k tris · 2048px (2–5 MB)  |  hero: ≤ 100k tris · KTX2 GPU VRAM (4–8 MB)'}
+              ? 'uh-city-today.glb: 1.12 MB · 804 budov · 16.9k tris · 1024px Ortofoto (ČÚZK CC BY 4.0)  |  Blender presety: mobile ≤ 25k · desktop ≤ 60k · hero ≤ 100k tris'
+              : 'uh-city-today.glb: 1.12 MB · 804 buildings · 16.9k tris · 1024px Ortofoto (ČÚZK CC BY 4.0)  |  Blender budgets: mobile ≤ 25k · desktop ≤ 60k · hero ≤ 100k tris'}
           </span>
         </section>
       </main>
