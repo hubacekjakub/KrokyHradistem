@@ -266,7 +266,7 @@ export function ComparePage({ lang, onToggleLang, onBack }: ComparePageProps) {
               <span>{item.attribution}</span>
               <span>{item.license}</span>
               <a href={item.source_url} target="_blank" rel="noreferrer">
-                Wikimedia Commons ↗
+                {item.source_url.includes('cuzk') ? 'ČÚZK Geoportál ↗' : 'Wikimedia Commons ↗'}
               </a>
             </div>
           </section>

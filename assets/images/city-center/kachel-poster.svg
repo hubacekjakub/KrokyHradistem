@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Historical Stove Tile 3D Preview Poster">
-  <rect width="800" height="450" fill="#EFE7D6"/>
-  <rect x="20" y="20" width="760" height="410" rx="16" fill="#F6F1E7" stroke="#2F5266" stroke-width="2" stroke-dasharray="8 6"/>
-  <rect x="290" y="108" width="220" height="220" rx="14" fill="#E3D2B6" stroke="#8C6D3F" stroke-width="6"/>
-  <rect x="318" y="136" width="164" height="164" rx="8" fill="#D5BA90" stroke="#7A5A2F" stroke-width="3"/>
-  <circle cx="400" cy="218" r="46" fill="none" stroke="#A84432" stroke-width="4"/>
-  <text x="400" y="74" text-anchor="middle" fill="#231F1B" font-family="Georgia, serif" font-size="24" font-weight="600">Historický kachel — Slovácké muzeum</text>
-  <text x="400" y="388" text-anchor="middle" fill="#5E5549" font-family="system-ui, sans-serif" font-size="14">Fallback poster for offline mode · @slovackemuzeum on Sketchfab</text>
-</svg>

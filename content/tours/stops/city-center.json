@@ -6,8 +6,8 @@
     "en": "Masaryk Square, Old Town Hall & Reduta"
   },
   "summary": {
-    "cs": "Skutečný Linckův plán pevnosti (1716), Stabilní katastr (1827) i srovnání panoramatu 1716 vs. 1905.",
-    "en": "Authentic Linck 1716 fortress plan, 1827 Imperial Cadastre, and 1716 vs. 1905 skyline comparison."
+    "cs": "Skutečný Linckův plán pevnosti (1716), Stabilní katastr (1827), současné mapy ČÚZK (ZTM10 & Ortofoto) i srovnání panoramatu 1716 vs. 1905.",
+    "en": "Authentic Linck 1716 fortress plan, 1827 Imperial Cadastre, current ČÚZK open maps (ZTM10 & Ortofoto), and 1716 vs. 1905 skyline comparison."
   },
   "map_anchor": {
     "x": 405,
@@ -79,6 +79,14 @@
       "year": 2024,
       "url": "https://sketchfab.com/3d-models/none-d22dffcde4e946eeb280344913ab62de",
       "license": "Sketchfab Standard Embed (non-downloadable)"
+    },
+    {
+      "id": "cit_cuzk_open_data",
+      "title": "Ortofoto ČR & Základní topografická mapa ČR 1 : 10 000 (ZTM10)",
+      "publisher": "Český úřad zeměměřický a katastrální (ČÚZK)",
+      "year": 2026,
+      "url": "https://geoprohlizec.cuzk.cz/",
+      "license": "CC BY 4.0"
     }
   ],
   "map_landmarks": [
@@ -374,9 +382,9 @@
       "keyframes": [
         {
           "at_cue_id": "c1",
-          "era_id": "era_1257",
+          "era_id": "era_1720",
           "era_blend": 1.0,
-          "camera": { "x": 500, "y": 500, "zoom": 0.98 },
+          "camera": { "x": 455, "y": 465, "zoom": 1.0 },
           "transition_ms": 1100
         },
         {
@@ -459,7 +467,7 @@
             "en": "Today, Masaryk Square serves as the open-air stage for the Summer Film School (LFŠ), Slovácko Wine Festival, and the Hradiště Christmas Market."
           },
           "search_terms": ["Letní filmová škola", "LFŠ", "Slovácké slavnosti vína", "víno", "Vánoce", "festival", "wine", "film school", "Christmas"],
-          "citation_ids": ["cit_uh_gis"]
+          "citation_ids": ["cit_uh_gis", "cit_cuzk_open_data"]
         }
       ],
       "keyframes": [

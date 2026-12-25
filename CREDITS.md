@@ -8,13 +8,14 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `assets/maps/uh-1716-linck.jpg`<br>`assets/maps/uh-1716-plan.jpg`<br>`assets/images/city-center/linck-1716-panorama.jpg` | *Grund Riß und Prospect Der Kayser und Königl. Stadt und Vestung Hradisch* (1716) — full sheet, cropped ground plan, and top painted panorama | Norbert Wenzel von Linck (1716) | **Public domain** | [File:Linck, Uherské Hradiště Fortress, 1716.jpg](https://commons.wikimedia.org/wiki/File:Linck,_Uhersk%C3%A9_Hradi%C5%A1t%C4%9B_Fortress,_1716.jpg) |
 | `assets/maps/uh-1827-mza.jpg` | *MZA, D9, MOR274418730 — Ungarisch Hradisch - Zentrum* (Imperial Cadastre / Stabilní katastr, 1827) | Moravský zemský archiv (unknown cartographer, 1827) | **Public domain** | [File:MZA, D9, MOR274418730, Ungarisch Hradisch - Zentrum.jpg](https://commons.wikimedia.org/wiki/File:MZA,_D9,_MOR274418730,_Ungarisch_Hradisch_-_Zentrum.jpg) |
+| `assets/maps/uh-today-ztm10.png` | *Základní topografická mapa ČR 1 : 10 000 (ZTM10)* — Uherské Hradiště historic center (`WMS`, `EPSG:3857`) | © ČÚZK (otevřená data) | **CC BY 4.0** | [Geoprohlížeč ČÚZK](https://geoprohlizec.cuzk.cz/) |
+| `assets/maps/uh-today-ortofoto.jpg` | *Ortofoto ČR* — Uherské Hradiště historic center (`WMS`, `EPSG:3857`) | © ČÚZK (otevřená data) | **CC BY 4.0** | [Geoprohlížeč ČÚZK](https://geoprohlizec.cuzk.cz/) |
 | `assets/images/city-center/veduta-1728.jpg` | *Die Königliche Stadt Hradisch* (1728 engraving) | Benedict Wheel (1728) | **Public domain** | [File:Uherske-hradiste-veduta-1728.jpg](https://commons.wikimedia.org/wiki/File:Uherske-hradiste-veduta-1728.jpg) |
-| `assets/maps/uh-1322.jpg` | Medieval town seal of Hradiště (*SIGILLVM CIVIVM DE REDIZN*, 1322) | Unknown (1322) | **Public domain** | [File:1322 UH.jpg](https://commons.wikimedia.org/wiki/File:1322_UH.jpg) |
 | `assets/images/city-center/medieval-model.jpg` | Digital reconstruction model of medieval Uherské Hradiště | Howard Percy | **CC BY-SA 3.0** | [File:UherskeHradisteMedievalTimesModel.jpg](https://commons.wikimedia.org/wiki/File:UherskeHradisteMedievalTimesModel.jpg) |
 | `assets/images/city-center/square-1905.jpg`<br>`assets/images/city-center/panorama-1905.jpg` | *Gruss aus Ung. Hradisch* (1905 postcard, full & cropped skyline panorama) | Unknown (1905) | **Public domain** | [File:Uherske hradiste 1905 postcard.jpg](https://commons.wikimedia.org/wiki/File:Uherske_hradiste_1905_postcard.jpg) |
 | `assets/images/city-center/square-today.jpg` | *Uherské Hradiště - Masarykovo náměstí - View SW* (kept in archive; candidate for clean sunny replacement later) | Txllxt TxllxT | **CC BY-SA 4.0** | [File:Uherské Hradiště - Masarykovo náměstí - View SW.jpg](https://commons.wikimedia.org/wiki/File:Uhersk%C3%A9_Hradi%C5%A1t%C4%9B_-_Masarykovo_n%C3%A1m%C4%9Bst%C3%AD_-_View_SW.jpg) |
 
-*(Note: `assets/maps/uh-today.svg` remains a lightweight schematic modern overlay until a vector/OSM-derived contemporary heritage base layer is added.)*
+*(Modern base layers `uh-today-ztm10` and `uh-today-ortofoto` are sourced directly from ČÚZK Open Data WMS services under CC BY 4.0 via `tools/fetch_cuzk_maps.py`.)*
 
 ## 2. Historical & Archival Factual Sources
 - **Město Uherské Hradiště — *Stavebně-historický průzkum města Uherské Hradiště*** (municipal heritage GIS & historical survey).
@@ -36,6 +37,7 @@ Rendered via official **Sketchfab `<iframe>` embeds** (lazy-loaded on demand ins
 - **Phase 3 Offline Voiceover (Planned):** **`Supertone/supertonic-3`** (99M ONNX Runtime, Czech `cs` & English `en`, **BigScience OpenRAIL-M** — requires visible UI disclosure once generated).
 - **Phase 3 Optional Semantic Search (Planned):** **`intfloat/multilingual-e5-small`** (INT8 ONNX, 384d, **MIT**).
 
-## 5. Open-Source Runtime Libraries
-- Backend: `axum`, `tokio`, `sqlx` (SQLite WAL + FTS5), `tower-http`, `tracing`, `schemars`, `icalendar`.
-- Frontend: `preact`, `vite`, `vite-plugin-pwa`, `typescript`, `vitest`.
+## 5. Open-Source Build & Runtime Libraries
+- Build-time validator/exporter (`guide-validate`): `clap`, `serde`, `serde_json`, `schemars`, `anyhow`, `sha2`, `hex`.
+- Frontend PWA (`web/`): `preact`, `vite`, `vite-plugin-pwa`, `typescript`, `vitest`.
+- Python tooling (`tools/`): `Pillow` (WebP optimization) + stdlib `urllib` (`fetch_cuzk_maps.py`, `sync_events.py`).

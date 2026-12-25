@@ -8,15 +8,6 @@
   "default_era_id": "era_1720",
   "eras": [
     {
-      "id": "era_1257",
-      "year": 1322,
-      "label": {
-        "cs": "Středověká pečeť (1322)",
-        "en": "Medieval Town Seal (1322)"
-      },
-      "layer_asset": "maps/uh-1322.webp"
-    },
-    {
       "id": "era_1720",
       "year": 1716,
       "label": {
@@ -35,13 +26,22 @@
       "layer_asset": "maps/uh-1827-mza.webp"
     },
     {
+      "id": "era_today_ztm",
+      "year": 2025,
+      "label": {
+        "cs": "Dnes · ČÚZK Mapa ZTM10",
+        "en": "Today · ČÚZK Topographic Map (ZTM10)"
+      },
+      "layer_asset": "maps/uh-today-ztm10.webp"
+    },
+    {
       "id": "era_today",
       "year": 2026,
       "label": {
-        "cs": "Dnes · Festivalové centrum",
-        "en": "Today · Festival Center"
+        "cs": "Dnes · ČÚZK Ortofoto",
+        "en": "Today · ČÚZK Aerial Orthophoto"
       },
-      "layer_asset": "maps/uh-today.svg"
+      "layer_asset": "maps/uh-today-ortofoto.webp"
     }
   ],
   "route_presets": [

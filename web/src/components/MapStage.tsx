@@ -22,6 +22,13 @@ interface LayerState {
   opacity: number; // 0..1
 }
 
+function eraShortLabel(era: EraLayer, lang: Lang): string {
+  if (era.id === 'era_today_ztm') return 'ZTM10';
+  if (era.id === 'era_today') return lang === 'cs' ? 'Ortofoto' : 'Ortho';
+  if (era.year >= 2015) return lang === 'cs' ? 'Dnes' : 'Today';
+  return String(era.year);
+}
+
 function interpolateYear(eras: EraLayer[], pos: number, lang: Lang): string {
   if (eras.length === 0) return '';
   const maxIdx = eras.length - 1;
@@ -29,8 +36,10 @@ function interpolateYear(eras: EraLayer[], pos: number, lang: Lang): string {
   const lo = Math.min(maxIdx - 1, Math.floor(p));
   const hi = Math.min(maxIdx, lo + 1);
   const frac = p - lo;
+  if (eras[lo].year >= 2015 || (eras[hi].year >= 2015 && frac >= 0.5)) {
+    return eraShortLabel(eras[Math.round(p)], lang);
+  }
   const yr = Math.round(eras[lo].year + (eras[hi].year - eras[lo].year) * frac);
-  if (yr >= 2015) return lang === 'cs' ? 'Dnes' : 'Today';
   return String(yr);
 }
 
@@ -322,7 +331,7 @@ export function MapStage({
                               onChange={() => toggleLayerVisible(era.id)}
                             />
                             <span>
-                              <span class="layer-year">{era.year >= 2015 ? (lang === 'cs' ? 'Dnes' : 'Now') : era.year}</span>{' '}
+                              <span class="layer-year">{eraShortLabel(era, lang)}</span>{' '}
                               {era.label[lang]}
                             </span>
                           </label>
@@ -421,7 +430,7 @@ export function MapStage({
                     class={`era-tick ${!customMode && idx === nearestIdx ? 'active' : ''}`}
                     onClick={() => handleRulerChange(idx * 100)}
                   >
-                    {era.year >= 2015 ? (lang === 'cs' ? 'Dnes' : 'Today') : era.year}
+                    {eraShortLabel(era, lang)}
                   </button>
                 ))}
               </div>

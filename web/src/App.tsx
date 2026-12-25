@@ -56,7 +56,7 @@ export function App() {
 
   const [stageMode, setStageMode] = useState<'map' | 'visual'>('map');
   const [promotedHotspot, setPromotedHotspot] = useState<Hotspot | null>(null);
-  const [eraPos, setEraPos] = useState(100);
+  const [eraPos, setEraPos] = useState(0);
   const [sheetSnap, setSheetSnap] = useState<'peek' | 'story' | 'full'>('story');
   const [exploreTab, setExploreTab] = useState<'search' | 'events' | null>(null);
 

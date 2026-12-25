@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "total_raw_bytes": 3618938,
-  "total_web_bytes": 1080506,
-  "total_thumb_bytes": 92642,
-  "overall_savings_pct": 70.1,
+  "total_raw_bytes": 7291268,
+  "total_web_bytes": 2009418,
+  "total_thumb_bytes": 159384,
+  "overall_savings_pct": 72.4,
   "items": [
     {
       "id": "linck-1716-plan",
@@ -130,35 +130,66 @@
       "savings_pct": 77.8
     },
     {
-      "id": "medieval-seal",
+      "id": "cuzk-ztm10",
       "title": {
-        "cs": "Středověká městská pečeť (1322)",
-        "en": "Medieval Town Seal (1322)"
+        "cs": "Základní topografická mapa 1 : 10 000 (ČÚZK ZTM10)",
+        "en": "Topographic Map 1 : 10 000 (ČÚZK ZTM10)"
       },
       "used_in": {
-        "cs": "Vrstva mapy · Středověk 1322",
-        "en": "Map Layer · Medieval 1322"
+        "cs": "Vrstva mapy · Dnes (ZTM10)",
+        "en": "Map Layer · Today (ZTM10)"
       },
       "notes": {
-        "cs": "Vysoce kontrastní pérovka převedená do WebP se zřetelným snížením datového objemu.",
-        "en": "High-contrast historical line seal converted to WebP for substantially smaller transfer."
+        "cs": "Otevřená data ČÚZK (WMS ZTM10, EPSG:3857) zarovnaná nad jádro města přesně jako Stabilní katastr 1827 a převedená z PNG do WebP.",
+        "en": "ČÚZK Open Data (WMS ZTM10, EPSG:3857) framed over the historic core to match the 1827 Imperial Cadastre and converted from PNG to WebP."
       },
-      "attribution": "Wikimedia Commons (1322)",
-      "license": "Public domain",
-      "source_url": "https://commons.wikimedia.org/wiki/File:1322_UH.jpg",
-      "raw_asset": "maps/uh-1322.jpg",
-      "raw_format": "JPG",
-      "raw_width": 689,
-      "raw_height": 650,
-      "raw_bytes": 232904,
-      "web_asset": "maps/uh-1322.webp",
+      "attribution": "© ČÚZK — ZTM10 (otevřená data)",
+      "license": "CC BY 4.0",
+      "source_url": "https://geoprohlizec.cuzk.cz/",
+      "raw_asset": "maps/uh-today-ztm10.png",
+      "raw_format": "PNG",
+      "raw_width": 1488,
+      "raw_height": 1600,
+      "raw_bytes": 2987713,
+      "web_asset": "maps/uh-today-ztm10.webp",
       "web_format": "WEBP",
-      "web_width": 689,
-      "web_height": 650,
-      "web_bytes": 72270,
-      "thumb_asset": "maps/uh-1322-thumb.webp",
-      "thumb_bytes": 20630,
-      "savings_pct": 69.0
+      "web_width": 1488,
+      "web_height": 1600,
+      "web_bytes": 451122,
+      "thumb_asset": "maps/uh-today-ztm10-thumb.webp",
+      "thumb_bytes": 44402,
+      "savings_pct": 84.9
+    },
+    {
+      "id": "cuzk-ortofoto",
+      "title": {
+        "cs": "Ortofoto ČR — historické centrum (ČÚZK)",
+        "en": "Aerial Orthophoto — historic center (ČÚZK)"
+      },
+      "used_in": {
+        "cs": "Vrstva mapy · Dnes (Ortofoto)",
+        "en": "Map Layer · Today (Orthophoto)"
+      },
+      "notes": {
+        "cs": "Aktuální letecký snímek z otevřených dat ČÚZK (WMS ORTOFOTO, EPSG:3857) optimalizovaný do WebP pro plynulé prolínání s mapou ZTM10 a katastrem 1827.",
+        "en": "Current aerial imagery from ČÚZK Open Data (WMS ORTOFOTO, EPSG:3857) optimized to WebP for smooth blending with ZTM10 and the 1827 cadastre."
+      },
+      "attribution": "© ČÚZK — Ortofoto ČR (otevřená data)",
+      "license": "CC BY 4.0",
+      "source_url": "https://geoprohlizec.cuzk.cz/",
+      "raw_asset": "maps/uh-today-ortofoto.jpg",
+      "raw_format": "JPG",
+      "raw_width": 1488,
+      "raw_height": 1600,
+      "raw_bytes": 917521,
+      "web_asset": "maps/uh-today-ortofoto.webp",
+      "web_format": "WEBP",
+      "web_width": 1488,
+      "web_height": 1600,
+      "web_bytes": 550060,
+      "thumb_asset": "maps/uh-today-ortofoto-thumb.webp",
+      "thumb_bytes": 42970,
+      "savings_pct": 40.0
     },
     {
       "id": "medieval-model",
