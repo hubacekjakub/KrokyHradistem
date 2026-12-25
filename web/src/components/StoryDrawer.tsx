@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { assetUrl } from '../api/client';
 import { formatTimeMs } from '../engine/timeline';
 import type { Hotspot, Lang, NodeTimings, StopGraph, StoryNode } from '../types/guide';
@@ -46,55 +46,196 @@ export function StoryDrawer({
   onReturnToEntry,
 }: StoryDrawerProps) {
   const [showCitations, setShowCitations] = useState(false);
-  const dragStartY = useRef<number | null>(null);
-  const didSwipe = useRef(false);
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const dragRef = useRef<{
+    startY: number;
+    startTime: number;
+    pointerId: number | null;
+    fromHandle: boolean;
+  } | null>(null);
+  const scrollTouchRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    engaged: boolean;
+  } | null>(null);
+  const scrollElRef = useRef<HTMLDivElement | null>(null);
   const timingMap = new Map(timings.cues.map((c) => [c.id, c]));
 
-  const onHandlePointerDown = (e: PointerEvent) => {
-    dragStartY.current = e.clientY;
-    didSwipe.current = false;
+  useEffect(() => {
+    if (!open) {
+      setIsDragging(false);
+      setDragY(0);
+      dragRef.current = null;
+      scrollTouchRef.current = null;
+    }
+  }, [open]);
+
+  const computeVisualOffset = (dy: number): number => {
+    if (dy >= 0) return dy;
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 960;
+    if (isNarrow && sheetSnap === 'story') {
+      return Math.max(-56, dy * 0.32);
+    }
+    return Math.max(-18, dy * 0.12);
   };
 
-  const onHandlePointerUp = (e: PointerEvent) => {
-    if (dragStartY.current === null) return;
-    const dy = e.clientY - dragStartY.current;
-    dragStartY.current = null;
-    if (dy > 55) {
-      didSwipe.current = true;
+  const finishDrag = (dy: number, startTime: number, allowTapToggle: boolean) => {
+    const dt = Math.max(1, performance.now() - startTime);
+    const vy = dy / dt;
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 960;
+
+    setIsDragging(false);
+    setDragY(0);
+
+    if (Math.abs(dy) < 8) {
+      if (allowTapToggle && isNarrow) {
+        onCycleSnap();
+      }
+      return;
+    }
+
+    if (isNarrow && sheetSnap === 'full' && dy > 60 && dy <= 165 && vy < 0.55) {
+      onSetSnap('story');
+    } else if (dy > 90 || (dy > 38 && vy > 0.45)) {
       onClose();
-    } else if (dy < -45) {
-      didSwipe.current = true;
+    } else if (isNarrow && dy < -50) {
       onSetSnap('full');
     }
   };
 
+  const onDragZonePointerDown = (e: PointerEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('.drawer-close-btn')) return;
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      startY: e.clientY,
+      startTime: performance.now(),
+      pointerId: e.pointerId,
+      fromHandle: Boolean(target.closest('.sheet-handle')),
+    };
+    setIsDragging(true);
+    setDragY(0);
+  };
+
+  const onDragZonePointerMove = (e: PointerEvent) => {
+    if (!dragRef.current || dragRef.current.pointerId !== e.pointerId) return;
+    const dy = e.clientY - dragRef.current.startY;
+    setDragY(computeVisualOffset(dy));
+  };
+
+  const onDragZonePointerUp = (e: PointerEvent) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    const dy = e.clientY - drag.startY;
+    finishDrag(dy, drag.startTime, drag.fromHandle);
+  };
+
+  const onDragZonePointerCancel = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setIsDragging(false);
+    setDragY(0);
+  };
+
+  const onScrollTouchStart = (e: TouchEvent) => {
+    const el = scrollElRef.current;
+    if (!el || el.scrollTop > 0 || e.touches.length !== 1) {
+      scrollTouchRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    scrollTouchRef.current = {
+      startX: t.clientX,
+      startY: t.clientY,
+      startTime: performance.now(),
+      engaged: false,
+    };
+  };
+
+  const onScrollTouchMove = (e: TouchEvent) => {
+    const st = scrollTouchRef.current;
+    const el = scrollElRef.current;
+    if (!st || !el || e.touches.length !== 1) return;
+
+    const t = e.touches[0];
+    const dy = t.clientY - st.startY;
+    const dx = t.clientX - st.startX;
+
+    if (!st.engaged) {
+      if (dy < 0 || el.scrollTop > 0) {
+        scrollTouchRef.current = null;
+        return;
+      }
+      if (dy > 10 && Math.abs(dy) > Math.abs(dx)) {
+        st.engaged = true;
+        setIsDragging(true);
+      } else {
+        return;
+      }
+    }
+
+    if (e.cancelable) e.preventDefault();
+    setDragY(computeVisualOffset(Math.max(0, dy)));
+  };
+
+  const onScrollTouchEnd = (e: TouchEvent) => {
+    const st = scrollTouchRef.current;
+    scrollTouchRef.current = null;
+    if (!st || !st.engaged) return;
+    const t = e.changedTouches[0];
+    const dy = t ? t.clientY - st.startY : dragY;
+    finishDrag(Math.max(0, dy), st.startTime, false);
+  };
+
+  const onScrollTouchCancel = () => {
+    if (!scrollTouchRef.current?.engaged) {
+      scrollTouchRef.current = null;
+      return;
+    }
+    scrollTouchRef.current = null;
+    setIsDragging(false);
+    setDragY(0);
+  };
+
+  const dragStyle =
+    open && isDragging
+      ? {
+          transform: `translateY(${dragY}px)`,
+          opacity: Math.max(0.55, 1 - Math.max(0, dragY) / 480),
+        }
+      : undefined;
+
   return (
     <aside
-      class={`story-drawer snap-${sheetSnap} ${open ? '' : 'closed'}`}
+      class={`story-drawer snap-${sheetSnap} ${open ? '' : 'closed'} ${isDragging ? 'dragging' : ''}`}
+      style={dragStyle}
       aria-hidden={!open}
       aria-label={lang === 'cs' ? 'Kronika a vyprávění' : 'Chronicle and transcript'}
     >
-      <button
-        type="button"
-        class="sheet-handle"
-        aria-label={lang === 'cs' ? 'Změnit výšku panelu nebo táhnutím dolů skrýt' : 'Resize sheet or swipe down to hide'}
-        onPointerDown={onHandlePointerDown}
-        onPointerUp={onHandlePointerUp}
-        onPointerCancel={() => {
-          dragStartY.current = null;
-        }}
-        onClick={() => {
-          if (didSwipe.current) {
-            didSwipe.current = false;
-            return;
-          }
-          onCycleSnap();
-        }}
+      <div
+        class="drawer-drag-zone"
+        onPointerDown={onDragZonePointerDown}
+        onPointerMove={onDragZonePointerMove}
+        onPointerUp={onDragZonePointerUp}
+        onPointerCancel={onDragZonePointerCancel}
       >
-        <span class="sheet-handle-bar" />
-      </button>
+        <button
+          type="button"
+          class="sheet-handle"
+          aria-label={
+            lang === 'cs'
+              ? 'Táhnutím dolů skryjete Kroniku, klepnutím změníte výšku'
+              : 'Pull down to hide Chronicle or tap to resize'
+          }
+        >
+          <span class="sheet-handle-bar" />
+        </button>
 
-      <div class="story-scroll">
         <div class="drawer-header">
           <p class="kicker">
             {lang === 'cs' ? 'Zastávka 1 · Historické centrum' : 'Stop 1 · Historic City Center'}
@@ -108,7 +249,16 @@ export function StoryDrawer({
             ✕ {lang === 'cs' ? 'Skrýt' : 'Hide'}
           </button>
         </div>
+      </div>
 
+      <div
+        ref={scrollElRef}
+        class="story-scroll"
+        onTouchStart={onScrollTouchStart}
+        onTouchMove={onScrollTouchMove}
+        onTouchEnd={onScrollTouchEnd}
+        onTouchCancel={onScrollTouchCancel}
+      >
         <div>
           <h1 class="stop-title">{stop.title[lang]}</h1>
           <p class="node-subtitle">{node.title[lang]}</p>

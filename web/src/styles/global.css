@@ -510,24 +510,41 @@ a:focus-visible {
   visibility: hidden;
 }
 
+.story-drawer.dragging {
+  transition: none !important;
+}
+
+.drawer-drag-zone {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-bottom: 1px solid var(--uh-border);
+}
+
+.story-drawer.dragging .drawer-drag-zone {
+  cursor: grabbing;
+}
+
 .sheet-handle {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 10px 0 6px;
+  padding: 10px 0 4px;
   background: none;
   border: none;
   width: 100%;
   flex-shrink: 0;
-  touch-action: none;
-  cursor: ns-resize;
+  cursor: inherit;
 }
 
 .sheet-handle-bar {
-  width: 42px;
+  width: 44px;
   height: 4px;
   border-radius: 999px;
-  background: #cbbba0;
+  background: #c2b194;
 }
 
 .story-scroll {
@@ -535,7 +552,7 @@ a:focus-visible {
   min-height: 0;
   overflow-y: auto;
   touch-action: pan-y;
-  padding: 4px 18px 18px;
+  padding: 12px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -546,8 +563,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--uh-border);
+  padding: 2px 18px 10px;
 }
 
 .drawer-close-btn {
@@ -585,7 +601,7 @@ a:focus-visible {
   }
 
   .story-drawer.closed {
-    transform: translateX(calc(100% + 28px));
+    transform: translateY(calc(100% + 28px));
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
@@ -608,11 +624,15 @@ a:focus-visible {
   }
 
   .sheet-handle {
-    display: none;
+    padding: 8px 0 3px;
+  }
+
+  .drawer-header {
+    padding: 2px 20px 10px;
   }
 
   .story-scroll {
-    padding: 16px 20px 20px;
+    padding: 14px 20px 20px;
   }
 }
 
