@@ -45,14 +45,7 @@ a:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-
-@media (min-width: 960px) {
-  .workspace-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 62%) minmax(350px, 38%);
-    grid-template-rows: 1fr;
-  }
+  overflow: hidden;
 }
 
 /* Archival Museum Matte Frame */
@@ -183,7 +176,7 @@ a:focus-visible {
 
 .map-canvas {
   position: relative;
-  width: min(100%, 720px);
+  width: min(100%, 1120px);
   height: 100%;
   max-height: 100%;
   display: flex;
@@ -211,12 +204,13 @@ a:focus-visible {
 
 .map-zoom-controls {
   position: absolute;
-  right: 14px;
+  right: 16px;
   bottom: 98px;
   z-index: 12;
   display: flex;
   flex-direction: column;
   gap: 5px;
+  transition: right 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .zoom-btn {
@@ -241,6 +235,7 @@ a:focus-visible {
   padding: 6px 16px 14px;
   display: flex;
   justify-content: center;
+  transition: padding-right 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .era-ruler {
@@ -335,20 +330,55 @@ a:focus-visible {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 8px 20px 18px;
+  padding: 6px 18px 18px;
   overflow-y: auto;
   touch-action: pan-y;
+  transition: padding-right 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .visual-frame-card {
   width: 100%;
-  max-width: 780px;
-  padding: 16px;
+  max-width: 1080px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.visual-switcher-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.visual-tab-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--uh-border);
+  background: var(--uh-card);
+  color: var(--uh-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.visual-tab-btn:hover {
+  background: var(--uh-limestone);
+}
+
+.visual-tab-btn.active {
+  background: var(--uh-terracotta);
+  border-color: var(--uh-terracotta);
+  color: var(--uh-card);
 }
 
 .visual-frame-head {
@@ -378,6 +408,13 @@ a:focus-visible {
   border: 1px solid var(--uh-border);
   border-radius: 10px;
   background: #e5d7be;
+}
+
+@media (min-width: 720px) {
+  .sketchfab-frame {
+    aspect-ratio: auto;
+    height: clamp(320px, 54dvh, 580px);
+  }
 }
 
 .compare-stage {
@@ -434,44 +471,56 @@ a:focus-visible {
   color: var(--uh-muted);
 }
 
-/* Right Kronika Panel (3-snap sheet on portrait!) */
+/* Collapsible Floating Kronika Drawer (0px when closed on both mobile & desktop) */
 .story-drawer {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 58px;
-  z-index: 20;
-  background: var(--uh-card);
+  bottom: 0;
+  z-index: 22;
+  background: rgba(250, 246, 238, 0.97);
+  backdrop-filter: blur(12px);
   border-top: 2px solid var(--uh-border);
   border-radius: 18px 18px 0 0;
-  box-shadow: 0 -8px 28px rgba(35, 31, 27, 0.14);
+  box-shadow: 0 -10px 32px rgba(35, 31, 27, 0.16);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.story-drawer.snap-peek {
-  height: 92px;
+  max-height: 82dvh;
+  transform: translateY(0);
+  opacity: 1;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .story-drawer.snap-story {
-  height: 46dvh;
+  height: 50dvh;
 }
 
 .story-drawer.snap-full {
-  height: calc(100dvh - 110px);
+  height: 80dvh;
+}
+
+.story-drawer.closed {
+  transform: translateY(105%);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 .sheet-handle {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 8px 0 6px;
+  padding: 10px 0 6px;
   background: none;
   border: none;
   width: 100%;
   flex-shrink: 0;
+  touch-action: none;
+  cursor: ns-resize;
 }
 
 .sheet-handle-bar {
@@ -486,23 +535,76 @@ a:focus-visible {
   min-height: 0;
   overflow-y: auto;
   touch-action: pan-y;
-  padding: 0 18px 18px;
+  padding: 4px 18px 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--uh-border);
+}
+
+.drawer-close-btn {
+  border: 1px solid var(--uh-border);
+  background: var(--uh-parchment);
+  color: var(--uh-ink);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.drawer-close-btn:hover {
+  border-color: var(--uh-terracotta);
+  color: var(--uh-terracotta);
 }
 
 @media (min-width: 960px) {
   .story-drawer,
-  .story-drawer.snap-peek,
   .story-drawer.snap-story,
   .story-drawer.snap-full {
-    position: static;
+    top: 68px;
+    right: 16px;
+    bottom: 14px;
+    left: auto;
+    width: 384px;
+    max-width: calc(100% - 32px);
     height: auto;
-    border-top: none;
-    border-left: 1px solid var(--uh-border);
-    border-radius: 0;
-    box-shadow: none;
+    max-height: none;
+    border: 1px solid var(--uh-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(35, 31, 27, 0.16);
+    transform: translateX(0);
+  }
+
+  .story-drawer.closed {
+    transform: translateX(calc(100% + 28px));
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .workspace-grid.drawer-open .map-zoom-controls {
+    right: 416px;
+  }
+
+  .workspace-grid.drawer-open .layers-popover {
+    right: 416px;
+  }
+
+  .workspace-grid.drawer-open .era-ruler-wrap {
+    padding-right: 416px;
+  }
+
+  .workspace-grid.drawer-open .visual-stage {
+    padding-right: 416px;
   }
 
   .sheet-handle {
@@ -510,48 +612,108 @@ a:focus-visible {
   }
 
   .story-scroll {
-    padding: 16px 22px 22px;
+    padding: 16px 20px 20px;
   }
 }
 
-/* Calm Utility Bar inside Right Kronika Panel */
-.kronika-utility-bar {
-  display: flex;
+/* Unified Floating Top Utility Bar */
+.top-utility-group {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--uh-border);
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--uh-border);
+  background: rgba(250, 246, 238, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-soft);
 }
 
-.utility-group {
-  display: flex;
+.utility-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-}
-
-.utility-btn {
-  border: 1px solid transparent;
+  gap: 5px;
+  border: none;
   background: transparent;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--uh-muted);
-}
-
-.utility-btn:hover {
-  background: var(--uh-limestone);
   color: var(--uh-ink);
 }
 
-.lang-pill {
-  border: 1px solid var(--uh-border);
+.utility-pill:hover {
   background: var(--uh-limestone);
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
+}
+
+.utility-lang {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--uh-slate);
+  border-left: 1px solid var(--uh-border);
+  border-radius: 0 6px 6px 0;
+  padding-left: 9px;
+}
+
+.drawer-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--uh-terracotta);
+  background: var(--uh-terracotta);
+  color: var(--uh-card);
   font-size: 12px;
   font-weight: 700;
+  box-shadow: var(--shadow-soft);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.drawer-toggle-btn.open {
+  background: rgba(250, 246, 238, 0.95);
+  color: var(--uh-ink);
+  border-color: var(--uh-border);
+}
+
+.drawer-toggle-btn:hover {
+  filter: brightness(0.95);
+}
+
+@media (max-width: 820px) {
+  .btn-label-hide-md {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .mode-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .btn-label-hide-sm {
+    display: none;
+  }
+  .stage-top-bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .brand-badge {
+    padding: 5px 9px;
+  }
+  .stage-switch-btn {
+    padding: 5px 9px;
+  }
+  .player-info,
+  .mode-badge {
+    display: none;
+  }
+  .player-bar {
+    gap: 8px;
+    padding: 7px 10px;
+  }
 }
 
 .kicker {
@@ -780,8 +942,8 @@ a:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 9px 16px;
+  gap: 10px;
+  padding: 7px 14px;
   background: var(--uh-limestone);
   border-top: 1px solid var(--uh-border);
 }
@@ -1118,6 +1280,7 @@ a:focus-visible {
   padding: 12px 14px;
   box-shadow: var(--shadow-modal);
   touch-action: pan-y;
+  transition: right 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .layers-head {

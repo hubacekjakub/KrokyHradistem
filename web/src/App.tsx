@@ -57,7 +57,10 @@ export function App() {
   const [stageMode, setStageMode] = useState<'map' | 'visual'>('map');
   const [promotedHotspot, setPromotedHotspot] = useState<Hotspot | null>(null);
   const [eraPos, setEraPos] = useState(0);
-  const [sheetSnap, setSheetSnap] = useState<'peek' | 'story' | 'full'>('story');
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : window.innerWidth >= 1024,
+  );
+  const [sheetSnap, setSheetSnap] = useState<'story' | 'full'>('story');
   const [exploreTab, setExploreTab] = useState<'search' | 'events' | null>(null);
 
   const [timeline, dispatch] = useReducer(timelineReducer, lang, initialTimelineState);
@@ -291,7 +294,10 @@ export function App() {
   const handlePromoteHotspot = useCallback((hs: Hotspot) => {
     setPromotedHotspot(hs);
     setStageMode('visual');
-    setSheetSnap((prev) => (prev === 'full' ? 'story' : prev));
+    setSheetSnap('story');
+    if (typeof window !== 'undefined' && window.innerWidth < 960) {
+      setDrawerOpen(false);
+    }
   }, []);
 
   const handleSelectLandmark = useCallback(
@@ -320,7 +326,7 @@ export function App() {
   );
 
   const handleCycleSnap = useCallback(() => {
-    setSheetSnap((s) => (s === 'peek' ? 'story' : s === 'story' ? 'full' : 'peek'));
+    setSheetSnap((s) => (s === 'story' ? 'full' : 'story'));
   }, []);
 
   useEffect(() => {
@@ -336,7 +342,10 @@ export function App() {
       }
       if (e.key === 'Escape') {
         if (exploreTab) setExploreTab(null);
-        else setStageMode('map');
+        else if (stageMode === 'visual') setStageMode('map');
+        else if (drawerOpen && window.innerWidth < 960) setDrawerOpen(false);
+      } else if (e.key.toLowerCase() === 'b') {
+        setDrawerOpen((v) => !v);
       } else if (e.key === ' ') {
         e.preventDefault();
         handleTogglePlay();
@@ -350,7 +359,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [exploreTab, handleSkipCue, handleToggleMute, handleTogglePlay, view]);
+  }, [drawerOpen, exploreTab, handleSkipCue, handleToggleMute, handleTogglePlay, stageMode, view]);
 
   if (view === 'compare') {
     return (
@@ -392,19 +401,27 @@ export function App() {
 
   return (
     <div class="app-shell">
-      <div class="workspace-grid">
+      <div class={`workspace-grid ${drawerOpen ? 'drawer-open' : ''}`}>
         <MapStage
           lang={lang}
           brandTitle={tours.title[lang]}
           eras={tours.eras}
           landmarks={stop.map_landmarks ?? []}
+          hotspots={activeNode.hotspots}
           eraPos={eraPos}
           onChangeEraPos={handleChangeEraPos}
           stageMode={stageMode}
           onSetStageMode={setStageMode}
           promotedHotspot={promotedHotspot}
+          onSelectHotspot={setPromotedHotspot}
           activeKeyframe={timeline.activeKeyframe}
           onSelectLandmark={handleSelectLandmark}
+          drawerOpen={drawerOpen}
+          onToggleDrawer={() => setDrawerOpen((v) => !v)}
+          onOpenSearch={() => setExploreTab('search')}
+          onOpenEvents={() => setExploreTab('events')}
+          onOpenCompare={() => navigate('compare')}
+          onToggleLang={() => void handleToggleLang()}
         />
 
         <StoryDrawer
@@ -414,16 +431,15 @@ export function App() {
           timings={timings}
           activeCueId={timeline.activeCueId}
           selectedHotspotId={stageMode === 'visual' ? promotedHotspot?.id ?? null : null}
+          open={drawerOpen}
           sheetSnap={sheetSnap}
           onCycleSnap={handleCycleSnap}
+          onSetSnap={setSheetSnap}
+          onClose={() => setDrawerOpen(false)}
           onSeekCue={handleSeekCue}
           onPromoteHotspot={handlePromoteHotspot}
           onChooseBranch={(targetId) => void loadNode(stop.stop_id, targetId, 0, true)}
           onReturnToEntry={() => void loadNode(stop.stop_id, stop.entry_node_id, 0, false)}
-          onOpenSearch={() => setExploreTab('search')}
-          onOpenEvents={() => setExploreTab('events')}
-          onOpenCompare={() => navigate('compare')}
-          onToggleLang={() => void handleToggleLang()}
         />
       </div>
 

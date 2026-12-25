@@ -8,13 +8,21 @@ interface MapStageProps {
   brandTitle: string;
   eras: EraLayer[];
   landmarks: MapLandmark[];
+  hotspots: Hotspot[];
   eraPos: number; // Continuous 0..((eras.length - 1) * 100)
   onChangeEraPos: (pos: number) => void;
   stageMode: 'map' | 'visual';
   onSetStageMode: (mode: 'map' | 'visual') => void;
   promotedHotspot: Hotspot | null;
+  onSelectHotspot: (hs: Hotspot) => void;
   activeKeyframe: MapKeyframe | null;
   onSelectLandmark: (lm: MapLandmark) => void;
+  drawerOpen: boolean;
+  onToggleDrawer: () => void;
+  onOpenSearch: () => void;
+  onOpenEvents: () => void;
+  onOpenCompare: () => void;
+  onToggleLang: () => void;
 }
 
 interface LayerState {
@@ -48,13 +56,21 @@ export function MapStage({
   brandTitle,
   eras,
   landmarks,
+  hotspots,
   eraPos,
   onChangeEraPos,
   stageMode,
   onSetStageMode,
   promotedHotspot,
+  onSelectHotspot,
   activeKeyframe,
   onSelectLandmark,
+  drawerOpen,
+  onToggleDrawer,
+  onOpenSearch,
+  onOpenEvents,
+  onOpenCompare,
+  onToggleLang,
 }: MapStageProps) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoomOffset, setZoomOffset] = useState(0);
@@ -204,11 +220,60 @@ export function MapStage({
               onClick={() => setLayersOpen((v) => !v)}
             >
               <span aria-hidden="true">▤</span>
-              <span>
+              <span class="btn-label-hide-sm">
                 {lang === 'cs' ? 'Vrstvy' : 'Layers'} ({activeLayerCount})
               </span>
             </button>
           )}
+
+          <div class="top-utility-group" role="toolbar" aria-label={lang === 'cs' ? 'Nástroje průvodce' : 'Guide tools'}>
+            <button
+              type="button"
+              class="utility-pill"
+              title={lang === 'cs' ? 'Hledat v příběhu' : 'Search story'}
+              onClick={onOpenSearch}
+            >
+              <span aria-hidden="true">⌕</span>
+              <span class="btn-label-hide-md">{lang === 'cs' ? 'Hledat' : 'Search'}</span>
+            </button>
+            <button
+              type="button"
+              class="utility-pill"
+              title={lang === 'cs' ? 'Události ve městě' : 'City events'}
+              onClick={onOpenEvents}
+            >
+              <span aria-hidden="true">◷</span>
+              <span class="btn-label-hide-md">{lang === 'cs' ? 'Události' : 'Events'}</span>
+            </button>
+            <button
+              type="button"
+              class="utility-pill"
+              title={lang === 'cs' ? 'Lightroom srovnání dat' : 'Lightroom data comparison'}
+              onClick={onOpenCompare}
+            >
+              <span aria-hidden="true">◧</span>
+              <span class="btn-label-hide-md">{lang === 'cs' ? 'Srovnání' : 'Compare'}</span>
+            </button>
+            <button
+              type="button"
+              class="utility-pill utility-lang"
+              aria-label={lang === 'cs' ? 'Switch to English' : 'Přepnout do češtiny'}
+              onClick={onToggleLang}
+            >
+              {lang === 'cs' ? 'CZ' : 'EN'}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class={`drawer-toggle-btn ${drawerOpen ? 'open' : ''}`}
+            aria-expanded={drawerOpen}
+            title={lang === 'cs' ? 'Zobrazit nebo skrýt Kroniku (klávesa B)' : 'Toggle Chronicle drawer (B)'}
+            onClick={onToggleDrawer}
+          >
+            <span aria-hidden="true">{drawerOpen ? '✕' : '▤'}</span>
+            <span>{lang === 'cs' ? 'Kronika' : 'Chronicle'}</span>
+          </button>
         </div>
       </div>
 
@@ -216,6 +281,8 @@ export function MapStage({
         <VisualStage
           lang={lang}
           hotspot={promotedHotspot}
+          hotspots={hotspots}
+          onSelectHotspot={onSelectHotspot}
           onBackToMap={() => onSetStageMode('map')}
         />
       ) : (

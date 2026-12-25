@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { assetUrl } from '../api/client';
 import { formatTimeMs } from '../engine/timeline';
 import type { Hotspot, Lang, NodeTimings, StopGraph, StoryNode } from '../types/guide';
@@ -10,16 +10,15 @@ interface StoryDrawerProps {
   timings: NodeTimings;
   activeCueId: string | null;
   selectedHotspotId: string | null;
-  sheetSnap: 'peek' | 'story' | 'full';
+  open: boolean;
+  sheetSnap: 'story' | 'full';
   onCycleSnap: () => void;
+  onSetSnap: (snap: 'story' | 'full') => void;
+  onClose: () => void;
   onSeekCue: (cueId: string) => void;
   onPromoteHotspot: (hs: Hotspot) => void;
   onChooseBranch: (targetNodeId: string) => void;
   onReturnToEntry: () => void;
-  onOpenSearch: () => void;
-  onOpenEvents: () => void;
-  onOpenCompare: () => void;
-  onToggleLang: () => void;
 }
 
 function getBeatThumb(hs: Hotspot): string | null {
@@ -36,62 +35,81 @@ export function StoryDrawer({
   timings,
   activeCueId,
   selectedHotspotId,
+  open,
   sheetSnap,
   onCycleSnap,
+  onSetSnap,
+  onClose,
   onSeekCue,
   onPromoteHotspot,
   onChooseBranch,
   onReturnToEntry,
-  onOpenSearch,
-  onOpenEvents,
-  onOpenCompare,
-  onToggleLang,
 }: StoryDrawerProps) {
   const [showCitations, setShowCitations] = useState(false);
+  const dragStartY = useRef<number | null>(null);
+  const didSwipe = useRef(false);
   const timingMap = new Map(timings.cues.map((c) => [c.id, c]));
+
+  const onHandlePointerDown = (e: PointerEvent) => {
+    dragStartY.current = e.clientY;
+    didSwipe.current = false;
+  };
+
+  const onHandlePointerUp = (e: PointerEvent) => {
+    if (dragStartY.current === null) return;
+    const dy = e.clientY - dragStartY.current;
+    dragStartY.current = null;
+    if (dy > 55) {
+      didSwipe.current = true;
+      onClose();
+    } else if (dy < -45) {
+      didSwipe.current = true;
+      onSetSnap('full');
+    }
+  };
 
   return (
     <aside
-      class={`story-drawer snap-${sheetSnap}`}
+      class={`story-drawer snap-${sheetSnap} ${open ? '' : 'closed'}`}
+      aria-hidden={!open}
       aria-label={lang === 'cs' ? 'Kronika a vyprávění' : 'Chronicle and transcript'}
     >
       <button
         type="button"
         class="sheet-handle"
-        aria-label={lang === 'cs' ? 'Změnit výšku panelu' : 'Resize story drawer'}
-        onClick={onCycleSnap}
+        aria-label={lang === 'cs' ? 'Změnit výšku panelu nebo táhnutím dolů skrýt' : 'Resize sheet or swipe down to hide'}
+        onPointerDown={onHandlePointerDown}
+        onPointerUp={onHandlePointerUp}
+        onPointerCancel={() => {
+          dragStartY.current = null;
+        }}
+        onClick={() => {
+          if (didSwipe.current) {
+            didSwipe.current = false;
+            return;
+          }
+          onCycleSnap();
+        }}
       >
         <span class="sheet-handle-bar" />
       </button>
 
       <div class="story-scroll">
-        {/* Single calm utility bar inside the Chronicle panel */}
-        <div class="kronika-utility-bar">
-          <div class="utility-group">
-            <button type="button" class="utility-btn" onClick={onOpenSearch}>
-              {lang === 'cs' ? 'Hledat' : 'Search'}
-            </button>
-            <button type="button" class="utility-btn" onClick={onOpenEvents}>
-              {lang === 'cs' ? 'Události' : 'Events'}
-            </button>
-            <button type="button" class="utility-btn" onClick={onOpenCompare}>
-              {lang === 'cs' ? 'Srovnání dat' : 'Compare'}
-            </button>
-          </div>
+        <div class="drawer-header">
+          <p class="kicker">
+            {lang === 'cs' ? 'Zastávka 1 · Historické centrum' : 'Stop 1 · Historic City Center'}
+          </p>
           <button
             type="button"
-            class="lang-pill"
-            aria-label={lang === 'cs' ? 'Switch to English' : 'Přepnout do češtiny'}
-            onClick={onToggleLang}
+            class="drawer-close-btn"
+            aria-label={lang === 'cs' ? 'Skrýt panel Kroniky' : 'Hide Chronicle drawer'}
+            onClick={onClose}
           >
-            {lang === 'cs' ? 'CZ / en' : 'cs / EN'}
+            ✕ {lang === 'cs' ? 'Skrýt' : 'Hide'}
           </button>
         </div>
 
         <div>
-          <p class="kicker">
-            {lang === 'cs' ? 'Zastávka 1 · Historické centrum' : 'Stop 1 · Historic City Center'}
-          </p>
           <h1 class="stop-title">{stop.title[lang]}</h1>
           <p class="node-subtitle">{node.title[lang]}</p>
         </div>

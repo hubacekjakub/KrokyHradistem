@@ -10,6 +10,8 @@ const GlbViewer = lazy(() =>
 interface VisualStageProps {
   lang: Lang;
   hotspot: Hotspot;
+  hotspots: Hotspot[];
+  onSelectHotspot: (hs: Hotspot) => void;
   onBackToMap: () => void;
 }
 
@@ -58,7 +60,13 @@ function buildMapyEmbedUrl(lang: Lang, preset: MapyPreset): string {
   return `https://mapy.com/${locale}/letecka?m3d=1&x=${preset.x}&y=${preset.y}&z=${preset.z}&pitch=${preset.pitch}&yaw=${preset.yaw}&frame=1`;
 }
 
-export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
+export function VisualStage({
+  lang,
+  hotspot,
+  hotspots,
+  onSelectHotspot,
+  onBackToMap,
+}: VisualStageProps) {
   const [sliderPct, setSliderPct] = useState(50);
   const [loadEmbed, setLoadEmbed] = useState(true);
   const [mapyPresetId, setMapyPresetId] = useState(MAPY_PRESETS[0].id);
@@ -87,6 +95,32 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
             ← {lang === 'cs' ? 'Zpět na mapu' : 'Back to map'}
           </button>
         </div>
+
+        {hotspots.length > 1 && (
+          <div
+            class="visual-switcher-strip"
+            role="tablist"
+            aria-label={lang === 'cs' ? 'Přepínač 3D modelů a srovnání' : '3D & comparison switcher'}
+          >
+            {hotspots.map((hs) => {
+              const icon = hs.kind === 'model_3d' ? '◇' : hs.kind === 'then_now' ? '◧' : 'ⓘ';
+              const isSelected = hs.id === hotspot.id;
+              return (
+                <button
+                  key={hs.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  class={`visual-tab-btn ${isSelected ? 'active' : ''}`}
+                  onClick={() => onSelectHotspot(hs)}
+                >
+                  <span aria-hidden="true">{icon}</span>
+                  <span>{hs.label[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {hotspot.kind === 'model_3d' && (
           <>
