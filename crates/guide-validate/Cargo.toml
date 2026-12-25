@@ -7,11 +7,8 @@ license.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-chrono.workspace = true
 clap.workspace = true
 guide-common.workspace = true
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sqlx.workspace = true
-tokio.workspace = true

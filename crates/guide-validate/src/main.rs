@@ -1,10 +1,10 @@
 use anyhow::Result;
 use clap::Parser;
-use guide_validate::{build_content_db, export_schemas, validate_workspace};
+use guide_validate::{export_schemas, export_static_site, validate_workspace};
 use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
-#[command(name = "guide-validate", about = "Validate KrokyHradistem content & build search DB")]
+#[command(name = "guide-validate", about = "Validate KrokyHradistem content & export static PWA data")]
 struct Args {
     #[arg(long, default_value = "content")]
     content_dir: PathBuf,
@@ -13,7 +13,7 @@ struct Args {
     assets_dir: PathBuf,
 
     #[arg(long)]
-    build_db: Option<PathBuf>,
+    export_static: Option<PathBuf>,
 
     #[arg(long)]
     export_schemas: bool,
@@ -22,8 +22,7 @@ struct Args {
     check_only: bool,
 }
 
-#[tokio::main]
-async fn main() -> Result<()> {
+fn main() -> Result<()> {
     let args = Args::parse();
 
     if args.export_schemas {
@@ -42,10 +41,17 @@ async fn main() -> Result<()> {
     );
 
     if !args.check_only
-        && let Some(db_path) = args.build_db
+        && let Some(out_dir) = args.export_static
     {
-        let doc_count = build_content_db(&loaded, &db_path).await?;
-        println!("Built content DB: {} ({doc_count} FTS5 documents)", db_path.display());
+        let summary = export_static_site(&loaded, &args.assets_dir, &out_dir)?;
+        println!(
+            "Exported static site to {}: {} stop(s), {} search doc(s), {} event(s), {} asset file(s)",
+            out_dir.display(),
+            summary.stops_exported,
+            summary.search_docs,
+            summary.events_exported,
+            summary.assets_copied
+        );
     }
 
     Ok(())

@@ -1,12 +1,11 @@
 use anyhow::{bail, Context, Result};
-use chrono::Utc;
 use guide_common::{
-    CONTENT_DB_SCHEMA_SQL, CompareManifest, Hotspot, KnowledgeFile, Lang, LocalizedText,
-    Model3dProvider, NodeTimings, SearchEvalFile, SeedEventsFile, StopGraph, TourManifest,
-    sha256_hex,
+    CompareManifest, EraLayer, Hotspot, KnowledgeFile, Lang, LocalizedText, MapAnchor,
+    Model3dProvider, NodeTimings, RoutePreset, SearchEvalFile, SeedEventsFile, StopGraph,
+    TourManifest,
 };
 use schemars::schema_for;
-use sqlx::{sqlite::SqliteConnectOptions, SqlitePool};
+use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,11 +17,61 @@ pub struct LoadedContent {
     pub timings: HashMap<(String, String, Lang), NodeTimings>,
     pub knowledge: Vec<KnowledgeFile>,
     pub seed_events: SeedEventsFile,
+    pub compare_manifest: Option<CompareManifest>,
     pub search_eval: Option<SearchEvalFile>,
 }
 
-#[derive(Debug)]
-struct SearchDocRow {
+#[derive(Debug, Clone, Serialize)]
+pub struct StaticExportSummary {
+    pub stops_exported: usize,
+    pub search_docs: usize,
+    pub events_exported: usize,
+    pub assets_copied: usize,
+    pub has_compare: bool,
+}
+
+#[derive(Debug, Serialize)]
+struct StaticStopSummary {
+    id: String,
+    order: u32,
+    is_vertical_slice: bool,
+    title: LocalizedText,
+    summary: LocalizedText,
+    map_anchor: MapAnchor,
+    default_era_id: String,
+    estimated_duration_sec: u32,
+}
+
+#[derive(Debug, Serialize)]
+struct StaticToursResponse {
+    tour_id: String,
+    title: LocalizedText,
+    default_era_id: String,
+    eras: Vec<EraLayer>,
+    route_presets: Vec<RoutePreset>,
+    stops: Vec<StaticStopSummary>,
+}
+
+#[derive(Debug, Serialize)]
+struct StaticCityEventDto {
+    source_id: String,
+    external_uid: String,
+    title: LocalizedText,
+    description: LocalizedText,
+    venue: String,
+    category: String,
+    start_at: String,
+    end_at: Option<String>,
+    url: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct StaticEventsResponse {
+    events: Vec<StaticCityEventDto>,
+}
+
+#[derive(Debug, Serialize)]
+struct StaticSearchDoc {
     kind: &'static str,
     stop_id: String,
     node_id: String,
@@ -32,7 +81,13 @@ struct SearchDocRow {
     title: String,
     search_terms: String,
     excerpt: String,
-    citation_ids: Vec<String>,
+    citations: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+struct StaticSearchIndex {
+    schema_version: u32,
+    docs: Vec<StaticSearchDoc>,
 }
 
 fn ensure_non_empty(label: &str, value: &str) -> Result<()> {
@@ -515,7 +570,7 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
 
     // Optional compare manifest (Lightroom-style /compare telemetry)
     let compare_path = content_dir.join("compare_manifest.json");
-    if compare_path.is_file() {
+    let compare_manifest = if compare_path.is_file() {
         let cm: CompareManifest = read_json(&compare_path)?;
         for item in &cm.items {
             ensure_localized(&format!("compare.{}.title", item.id), &item.title)?;
@@ -523,7 +578,10 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
             ensure_asset_exists(assets_dir, &item.web_asset, &format!("compare.{}.web_asset", item.id))?;
             ensure_asset_exists(assets_dir, &item.thumb_asset, &format!("compare.{}.thumb_asset", item.id))?;
         }
-    }
+        Some(cm)
+    } else {
+        None
+    };
 
     // Validate knowledge snippets
     let mut knowledge = Vec::new();
@@ -583,6 +641,7 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
         timings: timings_map,
         knowledge,
         seed_events,
+        compare_manifest,
         search_eval,
     })
 }
@@ -604,25 +663,103 @@ pub fn export_schemas(schema_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Build the immutable SQLite FTS5 content & search database atomically.
-pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<usize> {
-    if let Some(parent) = db_path.parent() {
+fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+    if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let tmp_path = db_path.with_extension("db.tmp");
-    if tmp_path.exists() {
-        fs::remove_file(&tmp_path)?;
+    let json = serde_json::to_string_pretty(value)?;
+    fs::write(path, json).with_context(|| format!("failed to write {}", path.display()))?;
+    Ok(())
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<usize> {
+    fs::create_dir_all(dst)?;
+    let mut copied = 0usize;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let src_path = entry.path();
+        let dst_path = dst.join(entry.file_name());
+        if file_type.is_dir() {
+            copied += copy_dir_recursive(&src_path, &dst_path)?;
+        } else if file_type.is_file() {
+            fs::copy(&src_path, &dst_path).with_context(|| {
+                format!("failed to copy {} -> {}", src_path.display(), dst_path.display())
+            })?;
+            copied += 1;
+        }
+    }
+    Ok(copied)
+}
+
+/// Export validated content JSONs, client-side search index, and static assets into `out_dir`.
+pub fn export_static_site(
+    loaded: &LoadedContent,
+    assets_dir: &Path,
+    out_dir: &Path,
+) -> Result<StaticExportSummary> {
+    let data_dir = out_dir.join("data");
+    let stops_dir = data_dir.join("stops");
+    fs::create_dir_all(&stops_dir)?;
+
+    let mut ordered_entries = loaded.manifest.stops.clone();
+    ordered_entries.sort_by_key(|e| e.order);
+
+    let mut stop_summaries = Vec::with_capacity(ordered_entries.len());
+    for entry in &ordered_entries {
+        let stop = &loaded.stops[&entry.id];
+        stop_summaries.push(StaticStopSummary {
+            id: stop.stop_id.clone(),
+            order: entry.order,
+            is_vertical_slice: entry.is_vertical_slice,
+            title: stop.title.clone(),
+            summary: stop.summary.clone(),
+            map_anchor: stop.map_anchor.clone(),
+            default_era_id: stop.default_era_id.clone(),
+            estimated_duration_sec: stop.estimated_duration_sec,
+        });
+        write_json(&stops_dir.join(format!("{}.json", stop.stop_id)), stop)?;
     }
 
-    let opts = SqliteConnectOptions::new()
-        .filename(&tmp_path)
-        .create_if_missing(true);
-    let pool = SqlitePool::connect_with(opts).await?;
+    let tours_resp = StaticToursResponse {
+        tour_id: loaded.manifest.tour_id.clone(),
+        title: loaded.manifest.title.clone(),
+        default_era_id: loaded.manifest.default_era_id.clone(),
+        eras: loaded.manifest.eras.clone(),
+        route_presets: loaded.manifest.route_presets.clone(),
+        stops: stop_summaries,
+    };
+    write_json(&data_dir.join("tours.json"), &tours_resp)?;
 
-    sqlx::raw_sql(CONTENT_DB_SCHEMA_SQL).execute(&pool).await?;
+    let mut events: Vec<StaticCityEventDto> = loaded
+        .seed_events
+        .events
+        .iter()
+        .map(|ev| StaticCityEventDto {
+            source_id: "seed".to_string(),
+            external_uid: ev.external_uid.clone(),
+            title: ev.title.clone(),
+            description: ev.description.clone(),
+            venue: ev.venue.clone(),
+            category: ev.category.clone(),
+            start_at: ev.start_at.clone(),
+            end_at: ev.end_at.clone(),
+            url: ev.url.clone(),
+        })
+        .collect();
+    events.sort_by(|a, b| a.start_at.cmp(&b.start_at));
+    let events_exported = events.len();
+    write_json(&data_dir.join("events.json"), &StaticEventsResponse { events })?;
+
+    let has_compare = if let Some(cm) = &loaded.compare_manifest {
+        write_json(&data_dir.join("compare.json"), cm)?;
+        true
+    } else {
+        false
+    };
 
     let mut docs = Vec::new();
-    for entry in &loaded.manifest.stops {
+    for entry in &ordered_entries {
         let stop = &loaded.stops[&entry.id];
         for node in &stop.nodes {
             for lang in [Lang::Cs, Lang::En] {
@@ -635,7 +772,7 @@ pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<
 
                 for cue in &node.cues {
                     let title = format!("{} — {}", stop.title.get(lang), node.title.get(lang));
-                    docs.push(SearchDocRow {
+                    docs.push(StaticSearchDoc {
                         kind: "cue",
                         stop_id: stop.stop_id.clone(),
                         node_id: node.id.clone(),
@@ -645,7 +782,7 @@ pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<
                         title,
                         search_terms: cue.search_terms.join(" "),
                         excerpt: cue.text.get(lang).to_string(),
-                        citation_ids: cue.citation_ids.clone(),
+                        citations: cue.citation_ids.clone(),
                     });
                 }
 
@@ -667,7 +804,7 @@ pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<
                         }
                         Hotspot::Cutaway { description, .. } => description.get(lang).to_string(),
                     };
-                    docs.push(SearchDocRow {
+                    docs.push(StaticSearchDoc {
                         kind: "hotspot",
                         stop_id: stop.stop_id.clone(),
                         node_id: node.id.clone(),
@@ -677,7 +814,7 @@ pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<
                         title: format!("{} — {}", stop.title.get(lang), hs.label().get(lang)),
                         search_terms: format!("{} {}", hs.label().cs, hs.label().en),
                         excerpt,
-                        citation_ids: hs.citation_ids().to_vec(),
+                        citations: hs.citation_ids().to_vec(),
                     });
                 }
             }
@@ -693,7 +830,7 @@ pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<
                     .and_then(|t| t.cues.iter().find(|c| c.id == s.cue_id))
                     .map(|c| c.start_ms)
                     .unwrap_or(0);
-                docs.push(SearchDocRow {
+                docs.push(StaticSearchDoc {
                     kind: "knowledge",
                     stop_id: s.stop_id.clone(),
                     node_id: s.node_id.clone(),
@@ -703,64 +840,28 @@ pub async fn build_content_db(loaded: &LoadedContent, db_path: &Path) -> Result<
                     title: s.title.get(lang).to_string(),
                     search_terms: s.search_terms.join(" "),
                     excerpt: s.excerpt.get(lang).to_string(),
-                    citation_ids: s.citation_ids.clone(),
+                    citations: s.citation_ids.clone(),
                 });
             }
         }
     }
 
-    let mut tx = pool.begin().await?;
-    for doc in &docs {
-        let citations_json = serde_json::to_string(&doc.citation_ids)?;
-        sqlx::query(
-            r#"
-            INSERT INTO search_documents
-                (kind, stop_id, node_id, cue_id, lang, timestamp_ms, title, search_terms, excerpt, citation_ids)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            "#,
-        )
-        .bind(doc.kind)
-        .bind(&doc.stop_id)
-        .bind(&doc.node_id)
-        .bind(&doc.cue_id)
-        .bind(doc.lang.as_str())
-        .bind(doc.timestamp_ms as i64)
-        .bind(&doc.title)
-        .bind(&doc.search_terms)
-        .bind(&doc.excerpt)
-        .bind(&citations_json)
-        .execute(&mut *tx)
-        .await?;
-    }
+    let search_docs = docs.len();
+    write_json(
+        &data_dir.join("search_index.json"),
+        &StaticSearchIndex { schema_version: 1, docs },
+    )?;
 
-    let content_hash = sha256_hex(&serde_json::to_string(&loaded.manifest)?);
-    let built_at = Utc::now().to_rfc3339();
-    for (k, v) in [
-        ("schema_version", "1"),
-        ("content_hash", content_hash.as_str()),
-        ("embedding_model_id", "none"),
-        ("embedding_dims", "0"),
-        ("built_at", built_at.as_str()),
-    ] {
-        sqlx::query("INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)")
-            .bind(k)
-            .bind(v)
-            .execute(&mut *tx)
-            .await?;
-    }
+    let out_assets = out_dir.join("assets");
+    let assets_copied = copy_dir_recursive(assets_dir, &out_assets)?;
 
-    sqlx::query("INSERT INTO search_fts(search_fts) VALUES('rebuild')")
-        .execute(&mut *tx)
-        .await?;
-    tx.commit().await?;
-    pool.close().await;
-
-    if db_path.exists() {
-        fs::remove_file(db_path)?;
-    }
-    fs::rename(&tmp_path, db_path)?;
-
-    Ok(docs.len())
+    Ok(StaticExportSummary {
+        stops_exported: ordered_entries.len(),
+        search_docs,
+        events_exported,
+        assets_copied,
+        has_compare,
+    })
 }
 
 #[cfg(test)]
@@ -878,5 +979,33 @@ mod tests {
         .unwrap_err()
         .to_string();
         assert!(err.contains("cue.text.en"), "unexpected error: {err}");
+    }
+
+    #[test]
+    fn export_static_site_emits_expected_bundle() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+        let content_dir = root.join("content");
+        let assets_dir = root.join("assets");
+        let loaded = validate_workspace(&content_dir, &assets_dir).expect("workspace must validate");
+
+        let tmp = std::env::temp_dir().join(format!("kroky-static-test-{}", std::process::id()));
+        if tmp.exists() {
+            fs::remove_dir_all(&tmp).unwrap();
+        }
+        let summary = export_static_site(&loaded, &assets_dir, &tmp).expect("export must succeed");
+        assert!(summary.stops_exported >= 1);
+        assert!(summary.search_docs >= 10);
+        assert!(summary.events_exported >= 1);
+        assert!(summary.assets_copied >= 1);
+        assert!(summary.has_compare);
+
+        assert!(tmp.join("data/tours.json").is_file());
+        assert!(tmp.join("data/stops/city-center.json").is_file());
+        assert!(tmp.join("data/events.json").is_file());
+        assert!(tmp.join("data/compare.json").is_file());
+        assert!(tmp.join("data/search_index.json").is_file());
+        assert!(tmp.join("assets/maps/uh-1716-plan.webp").is_file());
+
+        fs::remove_dir_all(&tmp).ok();
     }
 }
