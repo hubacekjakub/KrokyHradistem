@@ -2,7 +2,7 @@ use anyhow::Result;
 use guide_api::config::AppConfig;
 use guide_api::db::{open_content_db, open_events_db};
 use guide_api::events::{EventSource, IcsEventSource, SeedEventSource, sync_all_sources};
-use guide_api::load_tours;
+use guide_api::{load_compare_manifest, load_tours};
 use guide_api::routes::{AppState, Metrics, build_router};
 use guide_api::search::NoopEmbedder;
 use std::net::SocketAddr;
@@ -14,9 +14,28 @@ use tracing_subscriber::EnvFilter;
 #[tokio::main]
 async fn main() -> Result<()> {
     let cfg = AppConfig::from_env();
+
+    // Container HEALTHCHECK helper: avoids shipping curl/wget in debian:bookworm-slim.
+    if std::env::args().any(|a| a == "--healthcheck") {
+        let url = format!("http://127.0.0.1:{}/healthz", cfg.port);
+        let client = reqwest::Client::builder()
+            .timeout(Duration::from_secs(3))
+            .build()?;
+        let ok = client
+            .get(&url)
+            .send()
+            .await
+            .is_ok_and(|r| r.status().is_success());
+        if ok {
+            return Ok(());
+        }
+        std::process::exit(1);
+    }
+
     init_tracing(&cfg.log_format);
 
     let (manifest, stops) = load_tours(&cfg.content_dir)?;
+    let compare_manifest = load_compare_manifest(&cfg.content_dir).map(Arc::new);
     let content_db = open_content_db(&cfg.content_db_path).await?;
     let events_db = open_events_db(&cfg.data_dir).await?;
 
@@ -72,6 +91,7 @@ async fn main() -> Result<()> {
         events_db,
         manifest: Arc::new(manifest),
         stops: Arc::new(stops),
+        compare_manifest,
         embedder: Arc::new(NoopEmbedder),
         require_ort: cfg.require_ort,
         event_sources: sources,

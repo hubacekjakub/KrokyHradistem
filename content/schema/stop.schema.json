@@ -35,6 +35,13 @@
     "map_anchor": {
       "$ref": "#/definitions/MapAnchor"
     },
+    "map_landmarks": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/MapLandmark"
+      }
+    },
     "nodes": {
       "type": "array",
       "items": {
@@ -255,6 +262,13 @@
             },
             "license": {
               "type": "string"
+            },
+            "thumb_asset": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         },
@@ -304,6 +318,13 @@
             },
             "svg_asset": {
               "type": "string"
+            },
+            "thumb_asset": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         },
@@ -373,6 +394,13 @@
               "$ref": "#/definitions/Model3dProvider"
             },
             "source_url": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "thumb_asset": {
               "default": null,
               "type": [
                 "string",
@@ -462,6 +490,67 @@
           "type": "integer",
           "format": "uint32",
           "minimum": 0.0
+        }
+      }
+    },
+    "MapLandmark": {
+      "type": "object",
+      "required": [
+        "era_id",
+        "id",
+        "label",
+        "summary",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "era_id": {
+          "type": "string"
+        },
+        "hotspot_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "jump_cue_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jump_node_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "number": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "$ref": "#/definitions/LocalizedText"
+        },
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
         }
       }
     },

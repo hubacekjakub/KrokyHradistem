@@ -154,6 +154,24 @@ pub enum Model3dProvider {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct MapLandmark {
+    pub id: String,
+    #[serde(default)]
+    pub number: Option<String>,
+    pub x: f64,
+    pub y: f64,
+    pub era_id: String,
+    pub label: LocalizedText,
+    pub summary: LocalizedText,
+    #[serde(default)]
+    pub jump_node_id: Option<String>,
+    #[serde(default)]
+    pub jump_cue_id: Option<String>,
+    #[serde(default)]
+    pub hotspot_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Hotspot {
     Callout {
@@ -170,6 +188,8 @@ pub enum Hotspot {
         label: LocalizedText,
         before_asset: String,
         after_asset: String,
+        #[serde(default)]
+        thumb_asset: Option<String>,
         before_label: LocalizedText,
         after_label: LocalizedText,
         attribution: String,
@@ -182,6 +202,8 @@ pub enum Hotspot {
         at_cue_id: String,
         label: LocalizedText,
         svg_asset: String,
+        #[serde(default)]
+        thumb_asset: Option<String>,
         description: LocalizedText,
         attribution: String,
         license: String,
@@ -201,6 +223,8 @@ pub enum Hotspot {
         #[serde(default)]
         glb_asset: Option<String>,
         poster_asset: String,
+        #[serde(default)]
+        thumb_asset: Option<String>,
         description: LocalizedText,
         attribution: String,
         license: String,
@@ -286,7 +310,43 @@ pub struct StopGraph {
     pub entry_node_id: String,
     pub estimated_duration_sec: u32,
     pub citations: Vec<Citation>,
+    #[serde(default)]
+    pub map_landmarks: Vec<MapLandmark>,
     pub nodes: Vec<StoryNode>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct CompareItem {
+    pub id: String,
+    pub title: LocalizedText,
+    pub used_in: LocalizedText,
+    pub notes: LocalizedText,
+    pub attribution: String,
+    pub license: String,
+    pub source_url: String,
+    pub raw_asset: String,
+    pub raw_format: String,
+    pub raw_width: u32,
+    pub raw_height: u32,
+    pub raw_bytes: u64,
+    pub web_asset: String,
+    pub web_format: String,
+    pub web_width: u32,
+    pub web_height: u32,
+    pub web_bytes: u64,
+    pub thumb_asset: String,
+    pub thumb_bytes: u64,
+    pub savings_pct: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct CompareManifest {
+    pub schema_version: u32,
+    pub total_raw_bytes: u64,
+    pub total_web_bytes: u64,
+    pub total_thumb_bytes: u64,
+    pub overall_savings_pct: f64,
+    pub items: Vec<CompareItem>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

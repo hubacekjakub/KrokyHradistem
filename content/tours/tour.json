@@ -14,7 +14,7 @@
         "cs": "Středověká pečeť (1322)",
         "en": "Medieval Town Seal (1322)"
       },
-      "layer_asset": "maps/uh-1322.jpg"
+      "layer_asset": "maps/uh-1322.webp"
     },
     {
       "id": "era_1720",
@@ -23,7 +23,7 @@
         "cs": "Pevnost — Linckův plán 1716",
         "en": "Fortress — Linck Plan 1716"
       },
-      "layer_asset": "maps/uh-1716-plan.jpg"
+      "layer_asset": "maps/uh-1716-plan.webp"
     },
     {
       "id": "era_1900",
@@ -32,7 +32,7 @@
         "cs": "Stabilní katastr (MZA 1827)",
         "en": "Imperial Cadastre (MZA 1827)"
       },
-      "layer_asset": "maps/uh-1827-mza.jpg"
+      "layer_asset": "maps/uh-1827-mza.webp"
     },
     {
       "id": "era_today",

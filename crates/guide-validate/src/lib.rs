@@ -1,8 +1,9 @@
 use anyhow::{bail, Context, Result};
 use chrono::Utc;
 use guide_common::{
-    CONTENT_DB_SCHEMA_SQL, Hotspot, KnowledgeFile, Lang, LocalizedText, Model3dProvider,
-    NodeTimings, SearchEvalFile, SeedEventsFile, StopGraph, TourManifest, sha256_hex,
+    CONTENT_DB_SCHEMA_SQL, CompareManifest, Hotspot, KnowledgeFile, Lang, LocalizedText,
+    Model3dProvider, NodeTimings, SearchEvalFile, SeedEventsFile, StopGraph, TourManifest,
+    sha256_hex,
 };
 use schemars::schema_for;
 use sqlx::{sqlite::SqliteConnectOptions, SqlitePool};
@@ -420,6 +421,7 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
                     Hotspot::ThenNow {
                         before_asset,
                         after_asset,
+                        thumb_asset,
                         before_label,
                         after_label,
                         attribution,
@@ -428,6 +430,9 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
                     } => {
                         ensure_asset_exists(assets_dir, before_asset, &format!("hotspot.{}.before_asset", hs.id()))?;
                         ensure_asset_exists(assets_dir, after_asset, &format!("hotspot.{}.after_asset", hs.id()))?;
+                        if let Some(thumb) = thumb_asset {
+                            ensure_asset_exists(assets_dir, thumb, &format!("hotspot.{}.thumb_asset", hs.id()))?;
+                        }
                         ensure_localized(&format!("hotspot.{}.before_label", hs.id()), before_label)?;
                         ensure_localized(&format!("hotspot.{}.after_label", hs.id()), after_label)?;
                         ensure_non_empty(&format!("hotspot.{}.attribution", hs.id()), attribution)?;
@@ -435,12 +440,16 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
                     }
                     Hotspot::Cutaway {
                         svg_asset,
+                        thumb_asset,
                         description,
                         attribution,
                         license,
                         ..
                     } => {
                         ensure_asset_exists(assets_dir, svg_asset, &format!("hotspot.{}.svg_asset", hs.id()))?;
+                        if let Some(thumb) = thumb_asset {
+                            ensure_asset_exists(assets_dir, thumb, &format!("hotspot.{}.thumb_asset", hs.id()))?;
+                        }
                         ensure_localized(&format!("hotspot.{}.description", hs.id()), description)?;
                         ensure_non_empty(&format!("hotspot.{}.attribution", hs.id()), attribution)?;
                         ensure_non_empty(&format!("hotspot.{}.license", hs.id()), license)?;
@@ -450,12 +459,16 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
                         embed_url,
                         glb_asset,
                         poster_asset,
+                        thumb_asset,
                         description,
                         attribution,
                         license,
                         ..
                     } => {
                         ensure_asset_exists(assets_dir, poster_asset, &format!("hotspot.{}.poster_asset", hs.id()))?;
+                        if let Some(thumb) = thumb_asset {
+                            ensure_asset_exists(assets_dir, thumb, &format!("hotspot.{}.thumb_asset", hs.id()))?;
+                        }
                         ensure_localized(&format!("hotspot.{}.description", hs.id()), description)?;
                         ensure_non_empty(&format!("hotspot.{}.attribution", hs.id()), attribution)?;
                         ensure_non_empty(&format!("hotspot.{}.license", hs.id()), license)?;
@@ -484,7 +497,32 @@ pub fn validate_workspace(content_dir: &Path, assets_dir: &Path) -> Result<Loade
         }
 
         check_dag(&stop)?;
+        for lm in &stop.map_landmarks {
+            ensure_non_empty("landmark.id", &lm.id)?;
+            ensure_localized(&format!("landmark.{}.label", lm.id), &lm.label)?;
+            ensure_localized(&format!("landmark.{}.summary", lm.id), &lm.summary)?;
+            if !era_ids.contains(&lm.era_id) {
+                bail!("stop '{}' landmark '{}': unknown era_id '{}'", stop.stop_id, lm.id, lm.era_id);
+            }
+            if let Some(nid) = &lm.jump_node_id
+                && !node_ids.contains(nid)
+            {
+                bail!("stop '{}' landmark '{}': unknown jump_node_id '{}'", stop.stop_id, lm.id, nid);
+            }
+        }
         stops.insert(stop.stop_id.clone(), stop);
+    }
+
+    // Optional compare manifest (Lightroom-style /compare telemetry)
+    let compare_path = content_dir.join("compare_manifest.json");
+    if compare_path.is_file() {
+        let cm: CompareManifest = read_json(&compare_path)?;
+        for item in &cm.items {
+            ensure_localized(&format!("compare.{}.title", item.id), &item.title)?;
+            ensure_asset_exists(assets_dir, &item.raw_asset, &format!("compare.{}.raw_asset", item.id))?;
+            ensure_asset_exists(assets_dir, &item.web_asset, &format!("compare.{}.web_asset", item.id))?;
+            ensure_asset_exists(assets_dir, &item.thumb_asset, &format!("compare.{}.thumb_asset", item.id))?;
+        }
     }
 
     // Validate knowledge snippets
@@ -741,6 +779,7 @@ mod tests {
             entry_node_id: "intro".into(),
             estimated_duration_sec: 60,
             citations: vec![],
+            map_landmarks: vec![],
             nodes,
         }
     }

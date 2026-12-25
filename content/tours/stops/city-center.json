@@ -81,6 +81,94 @@
       "license": "Sketchfab Standard Embed (non-downloadable)"
     }
   ],
+  "map_landmarks": [
+    {
+      "id": "lm_linck_1",
+      "number": "1",
+      "x": 168,
+      "y": 468,
+      "era_id": "era_1720",
+      "label": { "cs": "Kunovická brána", "en": "Kunovice Gate" },
+      "summary": {
+        "cs": "Západní opevněná brána směrem k řece a Kunovicím (v Linckově legendě č. 1).",
+        "en": "Western fortified gate facing the Morava river bridge toward Kunovice (Linck legend #1)."
+      },
+      "jump_node_id": "intro",
+      "jump_cue_id": "c1"
+    },
+    {
+      "id": "lm_linck_4",
+      "number": "4",
+      "x": 307,
+      "y": 366,
+      "era_id": "era_1720",
+      "label": { "cs": "Farní kostel (die Pfarr Kirchen)", "en": "Parish Church" },
+      "summary": {
+        "cs": "Původní městský farní kostel uvnitř barokních hradeb (č. 4).",
+        "en": "Original town parish church inside the Baroque ramparts (#4)."
+      },
+      "jump_node_id": "intro",
+      "jump_cue_id": "c2"
+    },
+    {
+      "id": "lm_linck_5",
+      "number": "5",
+      "x": 325,
+      "y": 290,
+      "era_id": "era_1720",
+      "label": { "cs": "Jezuitská kolej & Reduta", "en": "Jesuit College & Reduta" },
+      "summary": {
+        "cs": "Monumentální komplex koleje s kostelem sv. Františka Xaverského — dnes kulturní srdce Reduta (č. 5).",
+        "en": "Monumental college and St. Francis Xavier church — today's Reduta cultural center (#5)."
+      },
+      "jump_node_id": "intro",
+      "jump_cue_id": "c2",
+      "hotspot_id": "hs_fortress_1720_3d"
+    },
+    {
+      "id": "lm_linck_6",
+      "number": "6",
+      "x": 425,
+      "y": 525,
+      "era_id": "era_1720",
+      "label": { "cs": "Františkánský klášter", "en": "Franciscan Monastery" },
+      "summary": {
+        "cs": "Jižní okraj pevnosti s klášterním kostelem Zvěstování Panny Marie (č. 6).",
+        "en": "Southern edge of the fortress with the Franciscan monastery church (#6)."
+      },
+      "jump_node_id": "intro",
+      "jump_cue_id": "c2"
+    },
+    {
+      "id": "lm_linck_7",
+      "number": "7",
+      "x": 392,
+      "y": 445,
+      "era_id": "era_1720",
+      "label": { "cs": "Stará radnice s věží", "en": "Old Town Hall & Tower" },
+      "summary": {
+        "cs": "Historické správní srdce královského města přímo na Masarykově náměstí (č. 7).",
+        "en": "Historic civic heart of the royal town overlooking Masaryk Square (#7)."
+      },
+      "jump_node_id": "intro",
+      "jump_cue_id": "c2",
+      "hotspot_id": "hs_reduta_callout"
+    },
+    {
+      "id": "lm_linck_9",
+      "number": "9",
+      "x": 600,
+      "y": 520,
+      "era_id": "era_1720",
+      "label": { "cs": "Zbrojnice (Zeughaus)", "en": "Arsenal (Zeughaus)" },
+      "summary": {
+        "cs": "Vojenské skladiště při východních bastionech pevnosti (č. 9).",
+        "en": "Military arsenal anchoring the eastern fortress bastions (#9)."
+      },
+      "jump_node_id": "intro",
+      "jump_cue_id": "c1"
+    }
+  ],
   "nodes": [
     {
       "id": "intro",
@@ -173,7 +261,8 @@
           "embed_url": "https://sketchfab.com/models/4fef067b637746289f5d9ff22c20fec2/embed?ui_theme=light&dnt=1",
           "source_url": "https://sketchfab.com/3d-models/none-4fef067b637746289f5d9ff22c20fec2",
           "glb_asset": null,
-          "poster_asset": "maps/uh-1716-plan.jpg",
+          "poster_asset": "maps/uh-1716-plan.webp",
+          "thumb_asset": "maps/uh-1716-plan-thumb.webp",
           "description": {
             "cs": "Přibližná 3D rekonstrukce Uherského Hradiště okolo roku 1720 od Pechacka (@pechy.v) vedle skutečného Linckova plánu z roku 1716.",
             "en": "Approximate 3D reconstruction of Uherské Hradiště circa 1720 by Pechacek (@pechy.v), paired with Linck's authentic 1716 plan."
@@ -190,8 +279,9 @@
             "cs": "Panorama města: 1716 vs. 1905",
             "en": "Town Skyline: 1716 vs. 1905"
           },
-          "before_asset": "images/city-center/linck-1716-panorama.jpg",
-          "after_asset": "images/city-center/panorama-1905.jpg",
+          "before_asset": "images/city-center/linck-1716-panorama.webp",
+          "after_asset": "images/city-center/panorama-1905.webp",
+          "thumb_asset": "images/city-center/linck-1716-panorama-thumb.webp",
           "before_label": {
             "cs": "Linck 1716 (pevnost)",
             "en": "Linck 1716 (fortress)"
@@ -310,7 +400,8 @@
           "embed_url": "https://sketchfab.com/models/d22dffcde4e946eeb280344913ab62de/embed?ui_theme=light&dnt=1",
           "source_url": "https://sketchfab.com/3d-models/none-d22dffcde4e946eeb280344913ab62de",
           "glb_asset": null,
-          "poster_asset": "images/city-center/medieval-model.jpg",
+          "poster_asset": "images/city-center/medieval-model.webp",
+          "thumb_asset": "images/city-center/medieval-model-thumb.webp",
           "description": {
             "cs": "Skutečný 3D sken sbírkového předmětu Slováckého muzea v Uherském Hradišti — ukázka, jak propojujeme městskou mapu s digitalizovanými exponáty.",
             "en": "Real digitized 3D artifact scan from the Slovácko Museum in Uherské Hradiště — showing how local museum collections plug straight into the tour."
@@ -396,8 +487,9 @@
             "cs": "Panorama města: 1716 vs. 1905",
             "en": "Town Skyline: 1716 vs. 1905"
           },
-          "before_asset": "images/city-center/linck-1716-panorama.jpg",
-          "after_asset": "images/city-center/panorama-1905.jpg",
+          "before_asset": "images/city-center/linck-1716-panorama.webp",
+          "after_asset": "images/city-center/panorama-1905.webp",
+          "thumb_asset": "images/city-center/linck-1716-panorama-thumb.webp",
           "before_label": {
             "cs": "Linck 1716",
             "en": "Linck 1716"

@@ -28,7 +28,7 @@ sha2 = "0.10"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite"] }
 thiserror = "2.0"
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "signal", "time", "net"] }
-tower-http = { version = "0.6", features = ["fs", "trace", "cors", "compression-gzip", "set-header"] }
+tower-http = { version = "0.6", features = ["fs", "trace", "cors", "compression-gzip", "compression-br", "set-header"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 guide-common = { path = "crates/guide-common" }

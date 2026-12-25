@@ -4,7 +4,7 @@ use guide_api::db::{open_content_db, open_events_db};
 use guide_api::events::{
     SeedEventSource, events_count, parse_ics_events, sync_all_sources, upsert_events,
 };
-use guide_api::load_tours;
+use guide_api::{load_compare_manifest, load_tours};
 use guide_api::routes::{AppState, Metrics, build_router};
 use guide_api::search::NoopEmbedder;
 use guide_common::{SearchEvalFile, SearchResponse};
@@ -39,11 +39,13 @@ async fn setup_test_app() -> (axum::Router, TempDir) {
     sync_all_sources(&events_db, &sources).await;
 
     let (manifest, stops) = load_tours(&content_dir).expect("load tours");
+    let compare_manifest = load_compare_manifest(&content_dir).map(Arc::new);
     let state = AppState {
         content_db,
         events_db,
         manifest: Arc::new(manifest),
         stops: Arc::new(stops),
+        compare_manifest,
         embedder: Arc::new(NoopEmbedder),
         require_ort: false,
         event_sources: sources,
@@ -132,10 +134,11 @@ async fn probes_tours_events_and_range_work() {
         serde_json::from_slice(&resp.into_body().collect().await.unwrap().to_bytes()).unwrap();
     assert_eq!(ev_json["events"].as_array().unwrap().len(), 1);
 
-    // HTTP Range request -> 206 Partial Content
+    // HTTP Range request -> 206 Partial Content + immutable cache header
     let resp = app
+        .clone()
         .oneshot(
-            Request::get("/assets/maps/uh-1720.svg")
+            Request::get("/assets/maps/uh-1716-plan.webp")
                 .header(header::RANGE, "bytes=0-31")
                 .body(Body::empty())
                 .unwrap(),
@@ -143,8 +146,43 @@ async fn probes_tours_events_and_range_work() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
+    assert!(
+        resp.headers()
+            .get(header::CACHE_CONTROL)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|cc| cc.contains("immutable"))
+    );
     let bytes = resp.into_body().collect().await.unwrap().to_bytes();
     assert_eq!(bytes.len(), 32);
+
+    // /api/tours ETag -> 304 Not Modified
+    let resp = app
+        .clone()
+        .oneshot(Request::get("/api/tours").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let etag = resp.headers().get(header::ETAG).unwrap().to_str().unwrap().to_string();
+    let resp_304 = app
+        .clone()
+        .oneshot(
+            Request::get("/api/tours")
+                .header(header::IF_NONE_MATCH, etag)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp_304.status(), StatusCode::NOT_MODIFIED);
+
+    // /api/compare returns real measured manifest
+    let resp = app
+        .oneshot(Request::get("/api/compare").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let cm: serde_json::Value =
+        serde_json::from_slice(&resp.into_body().collect().await.unwrap().to_bytes()).unwrap();
+    assert_eq!(cm["items"].as_array().unwrap().len(), 6);
 }
 
 #[tokio::test]
@@ -173,6 +211,7 @@ async fn search_eval_meets_recall_at_3_gate() {
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
+        assert!(resp.headers().contains_key("server-timing"));
         let search_resp: SearchResponse =
             serde_json::from_slice(&resp.into_body().collect().await.unwrap().to_bytes()).unwrap();
         assert_eq!(search_resp.mode, "fts5_only");

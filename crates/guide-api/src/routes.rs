@@ -3,12 +3,12 @@ use crate::search::{Embedder, execute_search};
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
-    http::{HeaderValue, StatusCode, header},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
     response::IntoResponse,
     routing::{get, post},
 };
 use guide_common::{
-    SearchRequest, StopGraph, StopSummary, TourManifest, ToursResponse,
+    CompareManifest, SearchRequest, StopGraph, StopSummary, TourManifest, ToursResponse, sha256_hex,
 };
 use serde::Deserialize;
 use sqlx::SqlitePool;
@@ -38,6 +38,7 @@ pub struct AppState {
     pub events_db: SqlitePool,
     pub manifest: Arc<TourManifest>,
     pub stops: Arc<HashMap<String, StopGraph>>,
+    pub compare_manifest: Option<Arc<CompareManifest>>,
     pub embedder: Arc<dyn Embedder>,
     pub require_ort: bool,
     pub event_sources: Arc<Vec<Box<dyn EventSource>>>,
@@ -64,15 +65,23 @@ pub fn build_router(state: AppState, static_dir: PathBuf, assets_dir: PathBuf) -
     let spa_service = ServeDir::new(&static_dir).not_found_service(ServeFile::new(index_html));
     let assets_service = ServeDir::new(&assets_dir);
 
+    let assets_router = Router::new()
+        .fallback_service(assets_service)
+        .layer(SetResponseHeaderLayer::overriding(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, max-age=31536000, immutable"),
+        ));
+
     Router::new()
         .route("/healthz", get(healthz))
         .route("/readyz", get(readyz))
         .route("/metrics", get(metrics_handler))
         .route("/api/tours", get(get_tours))
         .route("/api/tours/{stop_id}", get(get_stop))
+        .route("/api/compare", get(get_compare))
         .route("/api/events", get(get_events))
         .route("/api/search", post(post_search))
-        .nest_service("/assets", assets_service)
+        .nest("/assets", assets_router)
         .fallback_service(spa_service)
         .layer(CompressionLayer::new())
         .layer(CorsLayer::permissive())
@@ -86,6 +95,41 @@ pub fn build_router(state: AppState, static_dir: PathBuf, assets_dir: PathBuf) -
         ))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+fn json_with_etag<T: serde::Serialize>(
+    req_headers: &HeaderMap,
+    cache_control: &'static str,
+    value: &T,
+) -> axum::response::Response {
+    let body = serde_json::to_vec(value).unwrap_or_else(|_| b"{}".to_vec());
+    let etag = format!("\"{}\"", &sha256_hex(&String::from_utf8_lossy(&body))[..16]);
+
+    if req_headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|inm| inm == etag || inm == "*")
+    {
+        return (
+            StatusCode::NOT_MODIFIED,
+            [
+                (header::ETAG, etag),
+                (header::CACHE_CONTROL, cache_control.to_string()),
+            ],
+        )
+            .into_response();
+    }
+
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "application/json".to_string()),
+            (header::ETAG, etag),
+            (header::CACHE_CONTROL, cache_control.to_string()),
+        ],
+        body,
+    )
+        .into_response()
 }
 
 async fn healthz() -> impl IntoResponse {
@@ -153,7 +197,10 @@ async fn metrics_handler(State(state): State<AppState>) -> impl IntoResponse {
     )
 }
 
-async fn get_tours(State(state): State<AppState>) -> impl IntoResponse {
+async fn get_tours(
+    State(state): State<AppState>,
+    req_headers: HeaderMap,
+) -> impl IntoResponse {
     state.metrics.http_requests_total.fetch_add(1, Ordering::Relaxed);
     let stops: Vec<StopSummary> = state
         .manifest
@@ -182,28 +229,35 @@ async fn get_tours(State(state): State<AppState>) -> impl IntoResponse {
         stops,
     };
 
-    (
-        StatusCode::OK,
-        [(header::CACHE_CONTROL, "public, max-age=300")],
-        Json(payload),
-    )
+    json_with_etag(&req_headers, "public, max-age=300", &payload)
 }
 
 async fn get_stop(
     State(state): State<AppState>,
+    req_headers: HeaderMap,
     Path(stop_id): Path<String>,
 ) -> impl IntoResponse {
     state.metrics.http_requests_total.fetch_add(1, Ordering::Relaxed);
     match state.stops.get(&stop_id) {
-        Some(stop) => (
-            StatusCode::OK,
-            [(header::CACHE_CONTROL, "public, max-age=300")],
-            Json(stop.clone()),
-        )
-            .into_response(),
+        Some(stop) => json_with_etag(&req_headers, "public, max-age=300", stop),
         None => (
             StatusCode::NOT_FOUND,
             Json(serde_json::json!({ "error": "stop_not_found", "stop_id": stop_id })),
+        )
+            .into_response(),
+    }
+}
+
+async fn get_compare(
+    State(state): State<AppState>,
+    req_headers: HeaderMap,
+) -> impl IntoResponse {
+    state.metrics.http_requests_total.fetch_add(1, Ordering::Relaxed);
+    match &state.compare_manifest {
+        Some(cm) => json_with_etag(&req_headers, "public, max-age=300", cm.as_ref()),
+        None => (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": "compare_manifest_missing" })),
         )
             .into_response(),
     }
@@ -278,7 +332,14 @@ async fn post_search(
     )
     .await
     {
-        Ok(resp) => (StatusCode::OK, Json(resp)).into_response(),
+        Ok(resp) => {
+            let server_timing = format!("fts5;dur={:.2}", resp.query_ms);
+            let mut res = (StatusCode::OK, Json(resp)).into_response();
+            if let Ok(hv) = HeaderValue::from_str(&server_timing) {
+                res.headers_mut().insert(header::HeaderName::from_static("server-timing"), hv);
+            }
+            res
+        }
         Err(e) => {
             tracing::error!(error = %e, "search query failed");
             (
