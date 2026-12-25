@@ -17,13 +17,14 @@ interface StoryDrawerProps {
   onReturnToEntry: () => void;
   onOpenSearch: () => void;
   onOpenEvents: () => void;
+  onOpenCompare: () => void;
   onToggleLang: () => void;
 }
 
 function getBeatThumb(hs: Hotspot): string | null {
-  if (hs.kind === 'model_3d') return `/assets/${hs.poster_asset}`;
-  if (hs.kind === 'then_now') return `/assets/${hs.before_asset}`;
-  if (hs.kind === 'cutaway') return `/assets/${hs.svg_asset}`;
+  if (hs.kind === 'model_3d') return `/assets/${hs.thumb_asset ?? hs.poster_asset}`;
+  if (hs.kind === 'then_now') return `/assets/${hs.thumb_asset ?? hs.before_asset}`;
+  if (hs.kind === 'cutaway') return `/assets/${hs.thumb_asset ?? hs.svg_asset}`;
   return null;
 }
 
@@ -42,6 +43,7 @@ export function StoryDrawer({
   onReturnToEntry,
   onOpenSearch,
   onOpenEvents,
+  onOpenCompare,
   onToggleLang,
 }: StoryDrawerProps) {
   const [showCitations, setShowCitations] = useState(false);
@@ -70,6 +72,9 @@ export function StoryDrawer({
             </button>
             <button type="button" class="utility-btn" onClick={onOpenEvents}>
               {lang === 'cs' ? 'Události' : 'Events'}
+            </button>
+            <button type="button" class="utility-btn" onClick={onOpenCompare}>
+              {lang === 'cs' ? 'Srovnání dat' : 'Compare'}
             </button>
           </div>
           <button
@@ -128,7 +133,7 @@ export function StoryDrawer({
                   onClick={() => onPromoteHotspot(hs)}
                 >
                   {thumb ? (
-                    <img src={thumb} alt="" class="beat-thumb" />
+                    <img src={thumb} alt="" class="beat-thumb" loading="lazy" decoding="async" />
                   ) : (
                     <span class="beat-thumb" aria-hidden="true">ⓘ</span>
                   )}

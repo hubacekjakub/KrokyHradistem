@@ -1,17 +1,24 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { VisualStage } from './VisualStage';
-import type { EraLayer, Hotspot, Lang, MapKeyframe } from '../types/guide';
+import type { EraLayer, Hotspot, Lang, MapKeyframe, MapLandmark } from '../types/guide';
 
 interface MapStageProps {
   lang: Lang;
   brandTitle: string;
   eras: EraLayer[];
+  landmarks: MapLandmark[];
   eraPos: number; // Continuous 0..((eras.length - 1) * 100)
   onChangeEraPos: (pos: number) => void;
   stageMode: 'map' | 'visual';
   onSetStageMode: (mode: 'map' | 'visual') => void;
   promotedHotspot: Hotspot | null;
   activeKeyframe: MapKeyframe | null;
+  onSelectLandmark: (lm: MapLandmark) => void;
+}
+
+interface LayerState {
+  visible: boolean;
+  opacity: number; // 0..1
 }
 
 function interpolateYear(eras: EraLayer[], pos: number, lang: Lang): string {
@@ -30,22 +37,80 @@ export function MapStage({
   lang,
   brandTitle,
   eras,
+  landmarks,
   eraPos,
   onChangeEraPos,
   stageMode,
   onSetStageMode,
   promotedHotspot,
   activeKeyframe,
+  onSelectLandmark,
 }: MapStageProps) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoomOffset, setZoomOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [customMode, setCustomMode] = useState(false);
+  const [customLayers, setCustomLayers] = useState<Record<string, LayerState>>({});
+  const [showLandmarks, setShowLandmarks] = useState(true);
+  const [activeLandmark, setActiveLandmark] = useState<MapLandmark | null>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
 
   const maxPos = Math.max(0, (eras.length - 1) * 100);
   const nearestIdx = Math.round(Math.max(0, Math.min(maxPos, eraPos)) / 100);
   const activeLabel = eras[nearestIdx]?.label[lang] ?? '';
-  const readout = interpolateYear(eras, eraPos, lang);
+  const readout = customMode
+    ? lang === 'cs'
+      ? 'Vlastní mix'
+      : 'Custom mix'
+    : interpolateYear(eras, eraPos, lang);
+
+  // Resolve each data layer's independent visibility & opacity
+  const layerOpacityMap = useMemo(() => {
+    const out: Record<string, number> = {};
+    eras.forEach((era, idx) => {
+      if (customMode) {
+        const st = customLayers[era.id];
+        out[era.id] = st ? (st.visible ? st.opacity : 0) : idx === nearestIdx ? 1 : 0;
+      } else {
+        out[era.id] = Math.max(0, 1 - Math.abs(eraPos / 100 - idx));
+      }
+    });
+    return out;
+  }, [customLayers, customMode, eraPos, eras, nearestIdx]);
+
+  const enterCustomFromCurrent = () => {
+    if (!customMode) {
+      const seed: Record<string, LayerState> = {};
+      eras.forEach((era, idx) => {
+        const op = Math.max(0, 1 - Math.abs(eraPos / 100 - idx));
+        seed[era.id] = { visible: op > 0.05, opacity: op > 0.05 ? Number(op.toFixed(2)) : 0.6 };
+      });
+      setCustomLayers(seed);
+      setCustomMode(true);
+    }
+  };
+
+  const toggleLayerVisible = (eraId: string) => {
+    enterCustomFromCurrent();
+    setCustomLayers((prev) => {
+      const cur = prev[eraId] ?? { visible: false, opacity: 0.7 };
+      return { ...prev, [eraId]: { ...cur, visible: !cur.visible } };
+    });
+  };
+
+  const setLayerOpacity = (eraId: string, opacity: number) => {
+    enterCustomFromCurrent();
+    setCustomLayers((prev) => ({
+      ...prev,
+      [eraId]: { visible: opacity > 0.01, opacity },
+    }));
+  };
+
+  const handleRulerChange = (pos: number) => {
+    setCustomMode(false);
+    onChangeEraPos(pos);
+  };
 
   const baseCamera = activeKeyframe?.camera ?? { x: 500, y: 500, zoom: 1.0 };
   const effectiveZoom = Math.max(0.85, Math.min(3.2, baseCamera.zoom + zoomOffset));
@@ -57,7 +122,7 @@ export function MapStage({
   }, [baseCamera.x, baseCamera.y, effectiveZoom, pan.x, pan.y]);
 
   const onPointerDown = (e: PointerEvent) => {
-    if (stageMode !== 'map' || (e.target as HTMLElement).closest('button')) return;
+    if (stageMode !== 'map' || (e.target as HTMLElement).closest('button, .layers-popover')) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     setDragging(true);
     dragRef.current = { startX: e.clientX, startY: e.clientY, origX: pan.x, origY: pan.y };
@@ -83,12 +148,14 @@ export function MapStage({
     setZoomOffset((z) => Math.max(-0.35, Math.min(2.1, z + delta)));
   };
 
+  const activeLayerCount =
+    eras.filter((e) => (layerOpacityMap[e.id] ?? 0) > 0.02).length + (showLandmarks && landmarks.length > 0 ? 1 : 0);
+
   return (
     <section
       class="living-stage"
       aria-label={lang === 'cs' ? 'Scéna — historické mapy a 3D modely' : 'Living stage — historical maps and 3D models'}
     >
-      {/* Minimal Top Bar: ONLY brand/era badge + Map/Visual switcher */}
       <div class="stage-top-bar">
         <div class="brand-badge">
           <span class="brand-dot" aria-hidden="true" />
@@ -96,26 +163,42 @@ export function MapStage({
           <span class="era-badge">{readout}</span>
         </div>
 
-        <div class="stage-switcher" role="tablist" aria-label={lang === 'cs' ? 'Přepínač scény' : 'Stage mode'}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={stageMode === 'map'}
-            class={`stage-switch-btn ${stageMode === 'map' ? 'active-map' : ''}`}
-            onClick={() => onSetStageMode('map')}
-          >
-            {lang === 'cs' ? 'Mapa vrstev' : 'Time Map'}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={stageMode === 'visual'}
-            disabled={!promotedHotspot}
-            class={`stage-switch-btn ${stageMode === 'visual' ? 'active-visual' : ''}`}
-            onClick={() => onSetStageMode('visual')}
-          >
-            {lang === 'cs' ? '3D & Srovnání' : '3D & Compare'}
-          </button>
+        <div class="stage-top-right">
+          <div class="stage-switcher" role="tablist" aria-label={lang === 'cs' ? 'Přepínač scény' : 'Stage mode'}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={stageMode === 'map'}
+              class={`stage-switch-btn ${stageMode === 'map' ? 'active-map' : ''}`}
+              onClick={() => onSetStageMode('map')}
+            >
+              {lang === 'cs' ? 'Mapa vrstev' : 'Time Map'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={stageMode === 'visual'}
+              disabled={!promotedHotspot}
+              class={`stage-switch-btn ${stageMode === 'visual' ? 'active-visual' : ''}`}
+              onClick={() => onSetStageMode('visual')}
+            >
+              {lang === 'cs' ? '3D & Srovnání' : '3D & Compare'}
+            </button>
+          </div>
+
+          {stageMode === 'map' && (
+            <button
+              type="button"
+              class={`pill-btn ${layersOpen ? 'pill-btn-slate' : ''}`}
+              aria-expanded={layersOpen}
+              onClick={() => setLayersOpen((v) => !v)}
+            >
+              <span aria-hidden="true">▤</span>
+              <span>
+                {lang === 'cs' ? 'Vrstvy' : 'Layers'} ({activeLayerCount})
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -137,7 +220,10 @@ export function MapStage({
           >
             <div class={`map-canvas ${dragging ? 'dragging' : ''}`} style={{ transform: transformStyle }}>
               {eras.map((era, idx) => {
-                const opacity = Math.max(0, 1 - Math.abs(eraPos / 100 - idx));
+                const opacity = layerOpacityMap[era.id] ?? 0;
+                const isHero = era.id === 'era_1720';
+                // Performance: only mount/fetch layers that are visible or preloaded hero layer
+                if (opacity <= 0.01 && !isHero && !layersOpen) return null;
                 return (
                   <img
                     key={era.id}
@@ -145,11 +231,132 @@ export function MapStage({
                     alt={era.label[lang]}
                     class="map-layer-img"
                     style={{ opacity }}
+                    decoding={isHero ? 'sync' : 'async'}
+                    fetchPriority={isHero ? 'high' : idx === nearestIdx ? 'auto' : 'low'}
                     draggable={false}
                   />
                 );
               })}
+
+              {/* Separate Interactive Data Layer: Linck 1716 Legend Landmarks */}
+              {showLandmarks &&
+                landmarks.map((lm) => {
+                  const baseOpacity = layerOpacityMap[lm.era_id] ?? 0;
+                  if (baseOpacity < 0.25 && !customMode) return null;
+                  const isActive = activeLandmark?.id === lm.id;
+                  return (
+                    <button
+                      key={lm.id}
+                      type="button"
+                      class={`landmark-pin ${isActive ? 'active' : ''}`}
+                      style={{ left: `${lm.x / 10}%`, top: `${lm.y / 10}%` }}
+                      title={lm.label[lang]}
+                      aria-label={lm.label[lang]}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveLandmark(lm);
+                        onSelectLandmark(lm);
+                      }}
+                    >
+                      {lm.number ?? '•'}
+                    </button>
+                  );
+                })}
             </div>
+
+            {/* Selected Landmark Callout Pill */}
+            {activeLandmark && (
+              <div class="landmark-tooltip" role="status">
+                <div>
+                  <strong>
+                    {activeLandmark.number ? `${activeLandmark.number} · ` : ''}
+                    {activeLandmark.label[lang]}
+                  </strong>
+                  <p>{activeLandmark.summary[lang]}</p>
+                </div>
+                <button
+                  type="button"
+                  class="zoom-btn"
+                  style={{ width: '26px', height: '26px', fontSize: '12px' }}
+                  aria-label={lang === 'cs' ? 'Zavřít popisek' : 'Close tooltip'}
+                  onClick={() => setActiveLandmark(null)}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {/* Separate Data Layers Panel */}
+            {layersOpen && (
+              <div
+                class="layers-popover"
+                role="region"
+                aria-label={lang === 'cs' ? 'Správce datových vrstev' : 'Data layers control'}
+              >
+                <div class="layers-head">
+                  <strong>{lang === 'cs' ? 'Datové vrstvy' : 'Data layers'}</strong>
+                  <button
+                    type="button"
+                    class="layers-reset"
+                    onClick={() => {
+                      setCustomMode(false);
+                      setShowLandmarks(true);
+                    }}
+                  >
+                    {lang === 'cs' ? 'Časová osa' : 'Follow era'}
+                  </button>
+                </div>
+
+                <div class="layers-list">
+                  {eras.map((era) => {
+                    const op = layerOpacityMap[era.id] ?? 0;
+                    const visible = op > 0.01;
+                    return (
+                      <div key={era.id} class="layer-row">
+                        <div class="layer-row-top">
+                          <label class="layer-check">
+                            <input
+                              type="checkbox"
+                              checked={visible}
+                              onChange={() => toggleLayerVisible(era.id)}
+                            />
+                            <span>
+                              <span class="layer-year">{era.year >= 2015 ? (lang === 'cs' ? 'Dnes' : 'Now') : era.year}</span>{' '}
+                              {era.label[lang]}
+                            </span>
+                          </label>
+                          <span class="layer-pct">{Math.round(op * 100)}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={Math.round(op * 100)}
+                          aria-label={era.label[lang]}
+                          onInput={(e) => setLayerOpacity(era.id, Number((e.currentTarget as HTMLInputElement).value) / 100)}
+                        />
+                      </div>
+                    );
+                  })}
+
+                  {landmarks.length > 0 && (
+                    <div class="layer-row layer-row-overlay">
+                      <label class="layer-check">
+                        <input
+                          type="checkbox"
+                          checked={showLandmarks}
+                          onChange={(e) => setShowLandmarks((e.currentTarget as HTMLInputElement).checked)}
+                        />
+                        <span>
+                          <span class="layer-year">1–9</span>{' '}
+                          {lang === 'cs' ? 'Body legendy 1716 (interaktivní)' : '1716 legend pins (interactive)'}
+                        </span>
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           <div class="map-zoom-controls" aria-label={lang === 'cs' ? 'Ovládání přiblížení' : 'Zoom controls'}>
@@ -186,7 +393,13 @@ export function MapStage({
           <div class="era-ruler-wrap">
             <div class="era-ruler">
               <div class="era-ruler-head">
-                <span>{activeLabel}</span>
+                <span>
+                  {customMode
+                    ? lang === 'cs'
+                      ? 'Vlastní prolínání vrstev'
+                      : 'Custom layer blend'
+                    : activeLabel}
+                </span>
                 <strong>{readout}</strong>
               </div>
               <input
@@ -197,15 +410,15 @@ export function MapStage({
                 step={1}
                 value={eraPos}
                 aria-label={lang === 'cs' ? 'Plynulý posuvník časových vrstev' : 'Continuous era layer slider'}
-                onInput={(e) => onChangeEraPos(Number((e.currentTarget as HTMLInputElement).value))}
+                onInput={(e) => handleRulerChange(Number((e.currentTarget as HTMLInputElement).value))}
               />
               <div class="era-ticks">
                 {eras.map((era, idx) => (
                   <button
                     key={era.id}
                     type="button"
-                    class={`era-tick ${idx === nearestIdx ? 'active' : ''}`}
-                    onClick={() => onChangeEraPos(idx * 100)}
+                    class={`era-tick ${!customMode && idx === nearestIdx ? 'active' : ''}`}
+                    onClick={() => handleRulerChange(idx * 100)}
                   >
                     {era.year >= 2015 ? (lang === 'cs' ? 'Dnes' : 'Today') : era.year}
                   </button>

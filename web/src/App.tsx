@@ -1,12 +1,28 @@
+import { Suspense, lazy } from 'preact/compat';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'preact/hooks';
 import { fetchStop, fetchTimings, fetchTours } from './api/client';
-import { ExploreModal } from './components/ExploreModal';
 import { MapStage } from './components/MapStage';
 import { PlayerBar } from './components/PlayerBar';
 import { StoryDrawer } from './components/StoryDrawer';
 import { AmbientMixer } from './engine/mixer';
 import { initialTimelineState, timelineReducer } from './engine/timeline';
-import type { Hotspot, Lang, NodeTimings, SearchHit, StopGraph, ToursResponse } from './types/guide';
+import type {
+  Hotspot,
+  Lang,
+  MapLandmark,
+  NodeTimings,
+  SearchHit,
+  StopGraph,
+  ToursResponse,
+} from './types/guide';
+
+// Code-split secondary views so initial Atlas load stays lean
+const ComparePage = lazy(() =>
+  import('./components/ComparePage').then((m) => ({ default: m.ComparePage })),
+);
+const ExploreModal = lazy(() =>
+  import('./components/ExploreModal').then((m) => ({ default: m.ExploreModal })),
+);
 
 function readInitialLang(): Lang {
   try {
@@ -18,7 +34,15 @@ function readInitialLang(): Lang {
   return 'cs';
 }
 
+function readInitialView(): 'atlas' | 'compare' {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/compare')) {
+    return 'compare';
+  }
+  return 'atlas';
+}
+
 export function App() {
+  const [view, setView] = useState<'atlas' | 'compare'>(readInitialView);
   const [lang, setLang] = useState<Lang>(readInitialLang);
   const [tours, setTours] = useState<ToursResponse | null>(null);
   const [stop, setStop] = useState<StopGraph | null>(null);
@@ -26,10 +50,9 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
 
-  // Kurátorský Atlas stage state
   const [stageMode, setStageMode] = useState<'map' | 'visual'>('map');
   const [promotedHotspot, setPromotedHotspot] = useState<Hotspot | null>(null);
-  const [eraPos, setEraPos] = useState(100); // Continuous 0..300 (100 = Linck 1716)
+  const [eraPos, setEraPos] = useState(100);
   const [sheetSnap, setSheetSnap] = useState<'peek' | 'story' | 'full'>('story');
   const [exploreTab, setExploreTab] = useState<'search' | 'events' | null>(null);
 
@@ -38,6 +61,21 @@ export function App() {
   const clockStartRef = useRef<{ wallMs: number; timelineMs: number } | null>(null);
 
   const activeNode = stop?.nodes.find((n) => n.id === timeline.nodeId) ?? stop?.nodes[0] ?? null;
+
+  // Browser history sync for /compare route
+  useEffect(() => {
+    const onPop = () => setView(readInitialView());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigate = useCallback((next: 'atlas' | 'compare') => {
+    setView(next);
+    const targetPath = next === 'compare' ? '/compare' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, []);
 
   // Initial load
   useEffect(() => {
@@ -80,16 +118,13 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync continuous eraPos whenever the active keyframe changes (unless user scrubbed manually)
+  // Sync continuous eraPos whenever active keyframe changes
   useEffect(() => {
     if (!tours || !timeline.activeKeyframe || timeline.eraOverrideId) return;
     const idx = tours.eras.findIndex((e) => e.id === timeline.activeKeyframe?.era_id);
-    if (idx >= 0) {
-      setEraPos(idx * 100);
-    }
+    if (idx >= 0) setEraPos(idx * 100);
   }, [tours, timeline.activeKeyframe, timeline.eraOverrideId]);
 
-  // Web Audio ambient mixer lifecycle
   useEffect(() => {
     mixerRef.current = new AmbientMixer();
     const onVisibility = () => {
@@ -112,7 +147,6 @@ export function App() {
     );
   }, [timeline.status, activeNode?.ambient_gain]);
 
-  // Mode A monotonic clock
   useEffect(() => {
     if (timeline.status !== 'playing' || !activeNode || !timings) {
       clockStartRef.current = null;
@@ -160,7 +194,6 @@ export function App() {
   );
 
   const handleToggleLang = useCallback(async () => {
-    if (!activeNode) return;
     const nextLang: Lang = lang === 'cs' ? 'en' : 'cs';
     try {
       localStorage.setItem('kroky-lang', nextLang);
@@ -168,8 +201,9 @@ export function App() {
       // ignore
     }
     document.documentElement.lang = nextLang;
-    const nextTimings = await fetchTimings(activeNode.audio[nextLang].timings);
     setLang(nextLang);
+    if (!activeNode) return;
+    const nextTimings = await fetchTimings(activeNode.audio[nextLang].timings);
     setTimings(nextTimings);
     dispatch({
       type: 'SWITCH_LANG',
@@ -252,6 +286,24 @@ export function App() {
     setSheetSnap((prev) => (prev === 'full' ? 'story' : prev));
   }, []);
 
+  const handleSelectLandmark = useCallback(
+    (lm: MapLandmark) => {
+      if (!stop) return;
+      if (lm.jump_node_id && lm.jump_node_id !== timeline.nodeId) {
+        void loadNode(stop.stop_id, lm.jump_node_id, 0, false);
+        return;
+      }
+      if (lm.jump_cue_id) {
+        handleSeekCue(lm.jump_cue_id);
+      }
+      if (lm.hotspot_id) {
+        const hs = stop.nodes.flatMap((n) => n.hotspots).find((h) => h.id === lm.hotspot_id);
+        if (hs) setPromotedHotspot(hs);
+      }
+    },
+    [handleSeekCue, loadNode, stop, timeline.nodeId],
+  );
+
   const handleJumpToHit = useCallback(
     (hit: SearchHit) => {
       void loadNode(hit.stop_id, hit.node_id, hit.timestamp_ms, false);
@@ -263,8 +315,8 @@ export function App() {
     setSheetSnap((s) => (s === 'peek' ? 'story' : s === 'story' ? 'full' : 'peek'));
   }, []);
 
-  // Keyboard shortcuts
   useEffect(() => {
+    if (view === 'compare') return;
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
@@ -290,7 +342,25 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [exploreTab, handleSkipCue, handleToggleMute, handleTogglePlay]);
+  }, [exploreTab, handleSkipCue, handleToggleMute, handleTogglePlay, view]);
+
+  if (view === 'compare') {
+    return (
+      <Suspense
+        fallback={
+          <main class="status-screen">
+            <p>{lang === 'cs' ? 'Načítám srovnání dat…' : 'Loading comparison view…'}</p>
+          </main>
+        }
+      >
+        <ComparePage
+          lang={lang}
+          onToggleLang={() => void handleToggleLang()}
+          onBack={() => navigate('atlas')}
+        />
+      </Suspense>
+    );
+  }
 
   if (error) {
     return (
@@ -319,12 +389,14 @@ export function App() {
           lang={lang}
           brandTitle={tours.title[lang]}
           eras={tours.eras}
+          landmarks={stop.map_landmarks ?? []}
           eraPos={eraPos}
           onChangeEraPos={handleChangeEraPos}
           stageMode={stageMode}
           onSetStageMode={setStageMode}
           promotedHotspot={promotedHotspot}
           activeKeyframe={timeline.activeKeyframe}
+          onSelectLandmark={handleSelectLandmark}
         />
 
         <StoryDrawer
@@ -342,6 +414,7 @@ export function App() {
           onReturnToEntry={() => void loadNode(stop.stop_id, stop.entry_node_id, 0, false)}
           onOpenSearch={() => setExploreTab('search')}
           onOpenEvents={() => setExploreTab('events')}
+          onOpenCompare={() => navigate('compare')}
           onToggleLang={() => void handleToggleLang()}
         />
       </div>
@@ -362,12 +435,14 @@ export function App() {
       />
 
       {exploreTab && (
-        <ExploreModal
-          lang={lang}
-          initialTab={exploreTab}
-          onJumpToHit={handleJumpToHit}
-          onClose={() => setExploreTab(null)}
-        />
+        <Suspense fallback={null}>
+          <ExploreModal
+            lang={lang}
+            initialTab={exploreTab}
+            onJumpToHit={handleJumpToHit}
+            onClose={() => setExploreTab(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

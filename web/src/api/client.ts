@@ -1,5 +1,6 @@
 import type {
   CityEventDto,
+  CompareManifest,
   Lang,
   NodeTimings,
   SearchResponse,
@@ -45,4 +46,10 @@ export async function fetchEvents(category?: string): Promise<CityEventDto[]> {
   if (!res.ok) throw new Error(`Failed to fetch events (${res.status})`);
   const data = (await res.json()) as { events: CityEventDto[] };
   return data.events;
+}
+
+export async function fetchCompareManifest(): Promise<CompareManifest> {
+  const res = await fetch('/api/compare');
+  if (!res.ok) throw new Error(`Failed to fetch compare manifest (${res.status})`);
+  return res.json();
 }

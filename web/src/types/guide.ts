@@ -80,6 +80,19 @@ export interface MapKeyframe {
   transition_ms: number;
 }
 
+export interface MapLandmark {
+  id: string;
+  number?: string | null;
+  x: number;
+  y: number;
+  era_id: string;
+  label: LocalizedText;
+  summary: LocalizedText;
+  jump_node_id?: string | null;
+  jump_cue_id?: string | null;
+  hotspot_id?: string | null;
+}
+
 export type Hotspot =
   | {
       kind: 'callout';
@@ -96,6 +109,7 @@ export type Hotspot =
       label: LocalizedText;
       before_asset: string;
       after_asset: string;
+      thumb_asset?: string | null;
       before_label: LocalizedText;
       after_label: LocalizedText;
       attribution: string;
@@ -108,6 +122,7 @@ export type Hotspot =
       at_cue_id: string;
       label: LocalizedText;
       svg_asset: string;
+      thumb_asset?: string | null;
       description: LocalizedText;
       attribution: string;
       license: string;
@@ -123,6 +138,7 @@ export type Hotspot =
       source_url?: string | null;
       glb_asset?: string | null;
       poster_asset: string;
+      thumb_asset?: string | null;
       description: LocalizedText;
       attribution: string;
       license: string;
@@ -157,7 +173,40 @@ export interface StopGraph {
   entry_node_id: string;
   estimated_duration_sec: number;
   citations: Citation[];
+  map_landmarks?: MapLandmark[];
   nodes: StoryNode[];
+}
+
+export interface CompareItem {
+  id: string;
+  title: LocalizedText;
+  used_in: LocalizedText;
+  notes: LocalizedText;
+  attribution: string;
+  license: string;
+  source_url: string;
+  raw_asset: string;
+  raw_format: string;
+  raw_width: number;
+  raw_height: number;
+  raw_bytes: number;
+  web_asset: string;
+  web_format: string;
+  web_width: number;
+  web_height: number;
+  web_bytes: number;
+  thumb_asset: string;
+  thumb_bytes: number;
+  savings_pct: number;
+}
+
+export interface CompareManifest {
+  schema_version: number;
+  total_raw_bytes: number;
+  total_web_bytes: number;
+  total_thumb_bytes: number;
+  overall_savings_pct: number;
+  items: CompareItem[];
 }
 
 export interface CueTiming {
