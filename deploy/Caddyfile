@@ -1,0 +1,13 @@
+# Replace `:80` with your real domain (e.g. `kroky.example.cz`) for automatic HTTPS.
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+
+	reverse_proxy guide-api:8080
+}

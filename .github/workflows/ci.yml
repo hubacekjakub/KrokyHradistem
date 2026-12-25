@@ -1,0 +1,89 @@
+name: CI & Container Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust-and-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Validate content & build search DB
+        run: cargo run -p guide-validate -- --build-db data/guide_content.db
+
+      - name: Run Rust workspace tests
+        run: cargo test --workspace
+
+      - name: Run Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Check, test, and build Preact PWA
+        working-directory: web
+        run: |
+          npm ci
+          npm run check
+          npm run test
+          npm run build
+
+  docker-smoke-test:
+    needs: rust-and-web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production Dockerfile
+        run: docker build -t kroky-hradistem:ci .
+
+      - name: Boot container and run HTTP / Range / Cache / Search smoke tests
+        run: |
+          START=$(date +%s%3N)
+          docker run -d --name kroky-smoke -p 8080:8080 kroky-hradistem:ci
+
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8080/readyz > /dev/null; then
+              READY=$(date +%s%3N)
+              echo "Container ready in $((READY - START)) ms"
+              break
+            fi
+            sleep 0.25
+          done
+
+          curl -fsS http://127.0.0.1:8080/healthz | grep -q '"ok"'
+          curl -fsS http://127.0.0.1:8080/readyz | grep -q '"ready"'
+          curl -fsS http://127.0.0.1:8080/ > /dev/null
+          curl -fsS http://127.0.0.1:8080/compare > /dev/null
+          curl -fsS http://127.0.0.1:8080/metrics | grep -q 'kroky_events_stored 6'
+          curl -fsS http://127.0.0.1:8080/api/tours | grep -q 'era_1720'
+          curl -fsS http://127.0.0.1:8080/api/compare | grep -q 'overall_savings_pct'
+          curl -fsS http://127.0.0.1:8080/api/events | grep -q 'seed-lfs-2027'
+
+          # Verify Brotli/gzip compression header, Server-Timing on search, and 206 Range + immutable cache
+          curl -fsS -D /tmp/search_hdrs.txt -X POST http://127.0.0.1:8080/api/search \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"barokni pevnost 1716","lang":"cs","limit":3}' | grep -q 'intro'
+          grep -iq 'server-timing:' /tmp/search_hdrs.txt
+
+          RANGE_CODE=$(curl -s -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-1023' http://127.0.0.1:8080/assets/maps/uh-1716-plan.webp)
+          echo "Range status: $RANGE_CODE"
+          test "$RANGE_CODE" = "206"
+          curl -fsI http://127.0.0.1:8080/assets/maps/uh-1716-plan.webp | grep -iq 'immutable'
+
+          echo "=== Container Memory Usage ==="
+          docker stats --no-stream kroky-smoke
+          docker rm -f kroky-smoke

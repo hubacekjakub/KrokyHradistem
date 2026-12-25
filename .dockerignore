@@ -1,0 +1,12 @@
+target/
+.git/
+web/node_modules/
+web/dist/
+data/*.db
+data/*.db-*
+models/
+*.onnx
+.env
+.env.*
+docs/
+tools/
