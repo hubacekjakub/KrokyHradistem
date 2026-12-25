@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
+import { assetUrl } from '../api/client';
 import { VisualStage } from './VisualStage';
 import type { EraLayer, Hotspot, Lang, MapKeyframe, MapLandmark } from '../types/guide';
 
@@ -227,7 +228,7 @@ export function MapStage({
                 return (
                   <img
                     key={era.id}
-                    src={`/assets/${era.layer_asset}`}
+                    src={assetUrl(era.layer_asset)}
                     alt={era.label[lang]}
                     class="map-layer-img"
                     style={{ opacity }}

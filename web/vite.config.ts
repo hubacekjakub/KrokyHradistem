@@ -3,6 +3,7 @@ import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [
     preact(),
     VitePWA({
@@ -19,7 +20,7 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           {
-            src: '/favicon.svg',
+            src: 'favicon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
             purpose: 'any maskable',
@@ -27,10 +28,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp}'],
+        globPatterns: ['**/*.{js,css,html,svg}'],
         runtimeCaching: [
           {
-            urlPattern: /^\/assets\//,
+            urlPattern: /\/assets\//,
             handler: 'CacheFirst',
             options: {
               cacheName: 'kroky-assets-v1',
@@ -38,17 +39,12 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^\/api\/(tours|events)/,
-            handler: 'NetworkFirst',
+            urlPattern: /\/data\//,
+            handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'kroky-api-v1',
-              networkTimeoutSeconds: 4,
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 },
+              cacheName: 'kroky-data-v1',
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 7 },
             },
-          },
-          {
-            urlPattern: /^\/api\/search/,
-            handler: 'NetworkOnly',
           },
         ],
       },
@@ -56,12 +52,6 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
-    proxy: {
-      '/api': 'http://127.0.0.1:8080',
-      '/assets': 'http://127.0.0.1:8080',
-      '/healthz': 'http://127.0.0.1:8080',
-      '/readyz': 'http://127.0.0.1:8080',
-    },
   },
   build: {
     outDir: 'dist',

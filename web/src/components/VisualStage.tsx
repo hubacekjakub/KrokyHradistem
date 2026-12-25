@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { assetUrl } from '../api/client';
 import type { Hotspot, Lang } from '../types/guide';
 
 interface VisualStageProps {
@@ -41,7 +42,7 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
               />
             ) : (
               <img
-                src={`/assets/${hotspot.poster_asset}`}
+                src={assetUrl(hotspot.poster_asset)}
                 alt={hotspot.label[lang]}
                 class="sketchfab-frame"
                 style={{ objectFit: 'contain' }}
@@ -81,12 +82,12 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
           <>
             <div class="compare-stage">
               <img
-                src={`/assets/${hotspot.after_asset}`}
+                src={assetUrl(hotspot.after_asset)}
                 alt={hotspot.after_label[lang]}
                 class="compare-img"
               />
               <img
-                src={`/assets/${hotspot.before_asset}`}
+                src={assetUrl(hotspot.before_asset)}
                 alt={hotspot.before_label[lang]}
                 class="compare-img"
                 style={{ clipPath: `inset(0 ${100 - sliderPct}% 0 0)` }}
@@ -121,7 +122,7 @@ export function VisualStage({ lang, hotspot, onBackToMap }: VisualStageProps) {
         {hotspot.kind === 'cutaway' && (
           <>
             <img
-              src={`/assets/${hotspot.svg_asset}`}
+              src={assetUrl(hotspot.svg_asset)}
               alt={hotspot.label[lang]}
               style={{ width: '100%', borderRadius: '10px', border: '1px solid var(--uh-border)' }}
             />

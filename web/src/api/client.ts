@@ -1,3 +1,4 @@
+import { searchStaticIndex, type StaticSearchIndex } from '../engine/search';
 import type {
   CityEventDto,
   CompareManifest,
@@ -8,22 +9,66 @@ import type {
   ToursResponse,
 } from '../types/guide';
 
-export async function fetchTours(): Promise<ToursResponse> {
-  const res = await fetch('/api/tours');
-  if (!res.ok) throw new Error(`Failed to fetch tours (${res.status})`);
-  return res.json();
+const BASE = import.meta.env.BASE_URL;
+
+export function assetUrl(relPath: string): string {
+  return `${BASE}assets/${relPath.replace(/^\/+/, '')}`;
 }
 
-export async function fetchStop(stopId: string): Promise<StopGraph> {
-  const res = await fetch(`/api/tours/${encodeURIComponent(stopId)}`);
-  if (!res.ok) throw new Error(`Failed to fetch stop ${stopId} (${res.status})`);
-  return res.json();
+export function dataUrl(relPath: string): string {
+  return `${BASE}data/${relPath.replace(/^\/+/, '')}`;
 }
 
-export async function fetchTimings(assetRelPath: string): Promise<NodeTimings> {
-  const res = await fetch(`/assets/${assetRelPath}`);
-  if (!res.ok) throw new Error(`Failed to fetch timings ${assetRelPath} (${res.status})`);
-  return res.json();
+let toursPromise: Promise<ToursResponse> | null = null;
+const stopPromises = new Map<string, Promise<StopGraph>>();
+const timingsPromises = new Map<string, Promise<NodeTimings>>();
+let eventsPromise: Promise<CityEventDto[]> | null = null;
+let comparePromise: Promise<CompareManifest> | null = null;
+let searchIndexPromise: Promise<StaticSearchIndex> | null = null;
+
+async function fetchJson<T>(url: string, label: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch ${label} (${res.status})`);
+  return (await res.json()) as T;
+}
+
+export function fetchTours(): Promise<ToursResponse> {
+  if (!toursPromise) {
+    toursPromise = fetchJson<ToursResponse>(dataUrl('tours.json'), 'tours').catch((err) => {
+      toursPromise = null;
+      throw err;
+    });
+  }
+  return toursPromise;
+}
+
+export function fetchStop(stopId: string): Promise<StopGraph> {
+  let cached = stopPromises.get(stopId);
+  if (!cached) {
+    cached = fetchJson<StopGraph>(
+      dataUrl(`stops/${encodeURIComponent(stopId)}.json`),
+      `stop ${stopId}`,
+    ).catch((err) => {
+      stopPromises.delete(stopId);
+      throw err;
+    });
+    stopPromises.set(stopId, cached);
+  }
+  return cached;
+}
+
+export function fetchTimings(assetRelPath: string): Promise<NodeTimings> {
+  let cached = timingsPromises.get(assetRelPath);
+  if (!cached) {
+    cached = fetchJson<NodeTimings>(assetUrl(assetRelPath), `timings ${assetRelPath}`).catch(
+      (err) => {
+        timingsPromises.delete(assetRelPath);
+        throw err;
+      },
+    );
+    timingsPromises.set(assetRelPath, cached);
+  }
+  return cached;
 }
 
 export async function searchGuide(
@@ -31,25 +76,41 @@ export async function searchGuide(
   lang: Lang,
   limit = 6,
 ): Promise<SearchResponse> {
-  const res = await fetch('/api/search', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, lang, limit }),
-  });
-  if (!res.ok) throw new Error(`Search failed (${res.status})`);
-  return res.json();
+  if (!searchIndexPromise) {
+    searchIndexPromise = fetchJson<StaticSearchIndex>(
+      dataUrl('search_index.json'),
+      'search index',
+    ).catch((err) => {
+      searchIndexPromise = null;
+      throw err;
+    });
+  }
+  const index = await searchIndexPromise;
+  return searchStaticIndex(index, query, lang, limit);
 }
 
 export async function fetchEvents(category?: string): Promise<CityEventDto[]> {
-  const qs = category ? `?category=${encodeURIComponent(category)}` : '';
-  const res = await fetch(`/api/events${qs}`);
-  if (!res.ok) throw new Error(`Failed to fetch events (${res.status})`);
-  const data = (await res.json()) as { events: CityEventDto[] };
-  return data.events;
+  if (!eventsPromise) {
+    eventsPromise = fetchJson<{ events: CityEventDto[] }>(dataUrl('events.json'), 'events')
+      .then((data) => data.events)
+      .catch((err) => {
+        eventsPromise = null;
+        throw err;
+      });
+  }
+  const all = await eventsPromise;
+  return category ? all.filter((ev) => ev.category === category) : all;
 }
 
-export async function fetchCompareManifest(): Promise<CompareManifest> {
-  const res = await fetch('/api/compare');
-  if (!res.ok) throw new Error(`Failed to fetch compare manifest (${res.status})`);
-  return res.json();
+export function fetchCompareManifest(): Promise<CompareManifest> {
+  if (!comparePromise) {
+    comparePromise = fetchJson<CompareManifest>(
+      dataUrl('compare.json'),
+      'compare manifest',
+    ).catch((err) => {
+      comparePromise = null;
+      throw err;
+    });
+  }
+  return comparePromise;
 }

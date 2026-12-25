@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { fetchCompareManifest } from '../api/client';
+import { assetUrl, fetchCompareManifest } from '../api/client';
 import type { CompareItem, CompareManifest, Lang } from '../types/guide';
 
 interface ComparePageProps {
@@ -175,7 +175,7 @@ export function ComparePage({ lang, onToggleLang, onBack }: ComparePageProps) {
                 onWheel={onWheel}
               >
                 <img
-                  src={`/assets/${item.raw_asset}`}
+                  src={assetUrl(item.raw_asset)}
                   alt={`Raw: ${item.title[lang]}`}
                   class="loupe-img"
                   style={{ transform: imgTransform }}
@@ -204,7 +204,7 @@ export function ComparePage({ lang, onToggleLang, onBack }: ComparePageProps) {
                 onWheel={onWheel}
               >
                 <img
-                  src={`/assets/${item.web_asset}`}
+                  src={assetUrl(item.web_asset)}
                   alt={`Optimized: ${item.title[lang]}`}
                   class="loupe-img"
                   style={{ transform: syncLock ? imgTransform : 'scale(1)' }}
@@ -225,13 +225,13 @@ export function ComparePage({ lang, onToggleLang, onBack }: ComparePageProps) {
           <div class="compare-wipe-wrap">
             <div class="compare-wipe-stage">
               <img
-                src={`/assets/${item.web_asset}`}
+                src={assetUrl(item.web_asset)}
                 alt={item.title[lang]}
                 class="loupe-img"
                 draggable={false}
               />
               <img
-                src={`/assets/${item.raw_asset}`}
+                src={assetUrl(item.raw_asset)}
                 alt={`Raw: ${item.title[lang]}`}
                 class="loupe-img"
                 style={{ clipPath: `inset(0 ${100 - wipePct}% 0 0)` }}
@@ -296,7 +296,7 @@ export function ComparePage({ lang, onToggleLang, onBack }: ComparePageProps) {
                 setZoom(1);
               }}
             >
-              <img src={`/assets/${it.thumb_asset}`} alt={it.title[lang]} loading="lazy" decoding="async" />
+              <img src={assetUrl(it.thumb_asset)} alt={it.title[lang]} loading="lazy" decoding="async" />
               <span class="filmstrip-meta">
                 <span class="filmstrip-name">{it.id}</span>
                 <span class="filmstrip-save">−{it.savings_pct.toFixed(0)}%</span>

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { assetUrl } from '../api/client';
 import { formatTimeMs } from '../engine/timeline';
 import type { Hotspot, Lang, NodeTimings, StopGraph, StoryNode } from '../types/guide';
 
@@ -22,9 +23,9 @@ interface StoryDrawerProps {
 }
 
 function getBeatThumb(hs: Hotspot): string | null {
-  if (hs.kind === 'model_3d') return `/assets/${hs.thumb_asset ?? hs.poster_asset}`;
-  if (hs.kind === 'then_now') return `/assets/${hs.thumb_asset ?? hs.before_asset}`;
-  if (hs.kind === 'cutaway') return `/assets/${hs.thumb_asset ?? hs.svg_asset}`;
+  if (hs.kind === 'model_3d') return assetUrl(hs.thumb_asset ?? hs.poster_asset);
+  if (hs.kind === 'then_now') return assetUrl(hs.thumb_asset ?? hs.before_asset);
+  if (hs.kind === 'cutaway') return assetUrl(hs.thumb_asset ?? hs.svg_asset);
   return null;
 }
 

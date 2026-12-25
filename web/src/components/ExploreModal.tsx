@@ -82,11 +82,11 @@ export function ExploreModal({ lang, initialTab, onJumpToHit, onClose }: Explore
             <p class="modal-sub">
               {tab === 'search'
                 ? lang === 'cs'
-                  ? 'Rychlé FTS5 vyhledávání v češtině i bez diakritiky (např. „1257“, „pevnost“, „Reduta“)'
-                  : 'Grounded SQLite FTS5 search jumping straight to the exact cue & era'
+                  ? 'Rychlé vyhledávání v češtině i bez diakritiky přímo v prohlížeči (např. „1257“, „pevnost“, „Reduta“)'
+                  : 'Instant offline-ready Czech/English search jumping straight to the exact cue & era'
                 : lang === 'cs'
-                  ? 'Sezónní přehled ze SQLite (připraveno pro .ics / JSON zdroje)'
-                  : 'Seasonal calendar backed by SQLite & pluggable .ics/JSON ingestion'}
+                  ? 'Sezónní přehled města (statický kalendář aktualizovaný přes GitHub Actions)'
+                  : 'Seasonal city calendar (static feed refreshed via GitHub Actions)'}
             </p>
           </div>
           <button

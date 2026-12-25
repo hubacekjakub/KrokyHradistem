@@ -35,7 +35,11 @@ function readInitialLang(): Lang {
 }
 
 function readInitialView(): 'atlas' | 'compare' {
-  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/compare')) {
+  if (typeof window === 'undefined') return 'atlas';
+  if (
+    window.location.hash.startsWith('#/compare') ||
+    window.location.pathname.endsWith('/compare')
+  ) {
     return 'compare';
   }
   return 'atlas';
@@ -62,18 +66,22 @@ export function App() {
 
   const activeNode = stop?.nodes.find((n) => n.id === timeline.nodeId) ?? stop?.nodes[0] ?? null;
 
-  // Browser history sync for /compare route
+  // Browser hash/history sync for #/compare route (subpath-safe on GitHub Pages)
   useEffect(() => {
-    const onPop = () => setView(readInitialView());
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    const onRoute = () => setView(readInitialView());
+    window.addEventListener('hashchange', onRoute);
+    window.addEventListener('popstate', onRoute);
+    return () => {
+      window.removeEventListener('hashchange', onRoute);
+      window.removeEventListener('popstate', onRoute);
+    };
   }, []);
 
   const navigate = useCallback((next: 'atlas' | 'compare') => {
     setView(next);
-    const targetPath = next === 'compare' ? '/compare' : '/';
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState(null, '', targetPath);
+    const targetHash = next === 'compare' ? '#/compare' : '#/';
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
     }
   }, []);
 
