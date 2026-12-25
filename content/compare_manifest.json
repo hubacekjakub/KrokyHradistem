@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "total_raw_bytes": 3618938,
+  "total_web_bytes": 1080506,
+  "total_thumb_bytes": 92642,
+  "overall_savings_pct": 70.1,
+  "items": [
+    {
+      "id": "linck-1716-plan",
+      "title": {
+        "cs": "Linckův plán pevnosti (1716) — půdorys",
+        "en": "Linck Fortress Plan (1716) — ground plan"
+      },
+      "used_in": {
+        "cs": "Vrstva mapy · Výchozí vrstva (1716)",
+        "en": "Map Layer · Default layer (1716)"
+      },
+      "notes": {
+        "cs": "Z plného archivního listu vyříznut téměř čtvercový půdorys bastionů a převeden do WebP (max 1600 px) — ostřejší lícování s katastrem 1827 a zlomek velikosti.",
+        "en": "Cropped near-square bastion plan from the full archival sheet and encoded to WebP (max 1600 px) for crisp alignment with the 1827 cadastre and smaller transfer."
+      },
+      "attribution": "Norbert Wenzel von Linck (1716)",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Linck,_Uhersk%C3%A9_Hradi%C5%A1t%C4%9B_Fortress,_1716.jpg",
+      "raw_asset": "maps/uh-1716-linck.jpg",
+      "raw_format": "JPG",
+      "raw_width": 1920,
+      "raw_height": 2556,
+      "raw_bytes": 699494,
+      "web_asset": "maps/uh-1716-plan.webp",
+      "web_format": "WEBP",
+      "web_width": 1564,
+      "web_height": 1600,
+      "web_bytes": 187224,
+      "thumb_asset": "maps/uh-1716-plan-thumb.webp",
+      "thumb_bytes": 14062,
+      "savings_pct": 73.2
+    },
+    {
+      "id": "linck-1716-pano",
+      "title": {
+        "cs": "Linck 1716 — malované panorama (veduta)",
+        "en": "Linck 1716 — painted skyline panorama"
+      },
+      "used_in": {
+        "cs": "Srovnání 1716 vs. 1905 · Scéna 3D & Srovnání",
+        "en": "1716 vs. 1905 Compare · 3D & Compare stage"
+      },
+      "notes": {
+        "cs": "Horní malovaná veduta (včetně hradu Buchlova vpravo) extrahována z původního listu pro přímé srovnání s pohlednicí z roku 1905.",
+        "en": "Top painted veduta (including Buchlov Castle on the right) extracted from the original sheet for direct skyline comparison against the 1905 postcard."
+      },
+      "attribution": "Norbert Wenzel von Linck (1716)",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Linck,_Uhersk%C3%A9_Hradi%C5%A1t%C4%9B_Fortress,_1716.jpg",
+      "raw_asset": "maps/uh-1716-linck.jpg",
+      "raw_format": "JPG",
+      "raw_width": 1920,
+      "raw_height": 2556,
+      "raw_bytes": 699494,
+      "web_asset": "images/city-center/linck-1716-panorama.webp",
+      "web_format": "WEBP",
+      "web_width": 1600,
+      "web_height": 377,
+      "web_bytes": 67832,
+      "thumb_asset": "images/city-center/linck-1716-panorama-thumb.webp",
+      "thumb_bytes": 4914,
+      "savings_pct": 90.3
+    },
+    {
+      "id": "mza-1827",
+      "title": {
+        "cs": "Stabilní katastr — jádro města (MZA 1827)",
+        "en": "Imperial Cadastre — historic center (MZA 1827)"
+      },
+      "used_in": {
+        "cs": "Vrstva mapy · Katastr 1827",
+        "en": "Map Layer · 1827 Cadastre"
+      },
+      "notes": {
+        "cs": "Ručně kolorovaný otisk Moravského zemského archivu optimalizován z JPG do WebP (max 1600 px) bez ztráty čitelnosti parcel a uliční sítě.",
+        "en": "Hand-colored Moravian Provincial Archives plate converted from JPG to WebP (max 1600 px) while preserving parcel numbers and street lines."
+      },
+      "attribution": "Moravský zemský archiv (1827)",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:MZA,_D9,_MOR274418730,_Ungarisch_Hradisch_-_Zentrum.jpg",
+      "raw_asset": "maps/uh-1827-mza.jpg",
+      "raw_format": "JPG",
+      "raw_width": 1920,
+      "raw_height": 2064,
+      "raw_bytes": 1040955,
+      "web_asset": "maps/uh-1827-mza.webp",
+      "web_format": "WEBP",
+      "web_width": 1488,
+      "web_height": 1600,
+      "web_bytes": 465370,
+      "thumb_asset": "maps/uh-1827-mza-thumb.webp",
+      "thumb_bytes": 33882,
+      "savings_pct": 55.3
+    },
+    {
+      "id": "postcard-1905",
+      "title": {
+        "cs": "Pohlednice 1905 — panorama přes Moravu",
+        "en": "1905 Postcard — skyline across the Morava"
+      },
+      "used_in": {
+        "cs": "Srovnání 1716 vs. 1905 · Scéna 3D & Srovnání",
+        "en": "1716 vs. 1905 Compare · 3D & Compare stage"
+      },
+      "notes": {
+        "cs": "Oříznutá pouze horní obrazová část ze staré oboustranné pohlednice (bez textu a známky) a převedená do WebP.",
+        "en": "Cropped solely the upper skyline illustration from the double-sided 1905 postcard (removing handwriting and stamp) and encoded to WebP."
+      },
+      "attribution": "Wikimedia Commons (1905)",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Uherske_hradiste_1905_postcard.jpg",
+      "raw_asset": "images/city-center/square-1905.jpg",
+      "raw_format": "JPG",
+      "raw_width": 1280,
+      "raw_height": 1665,
+      "raw_bytes": 721634,
+      "web_asset": "images/city-center/panorama-1905.webp",
+      "web_format": "WEBP",
+      "web_width": 1280,
+      "web_height": 432,
+      "web_bytes": 160226,
+      "thumb_asset": "images/city-center/panorama-1905-thumb.webp",
+      "thumb_bytes": 6380,
+      "savings_pct": 77.8
+    },
+    {
+      "id": "medieval-seal",
+      "title": {
+        "cs": "Středověká městská pečeť (1322)",
+        "en": "Medieval Town Seal (1322)"
+      },
+      "used_in": {
+        "cs": "Vrstva mapy · Středověk 1322",
+        "en": "Map Layer · Medieval 1322"
+      },
+      "notes": {
+        "cs": "Vysoce kontrastní pérovka převedená do WebP se zřetelným snížením datového objemu.",
+        "en": "High-contrast historical line seal converted to WebP for substantially smaller transfer."
+      },
+      "attribution": "Wikimedia Commons (1322)",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:1322_UH.jpg",
+      "raw_asset": "maps/uh-1322.jpg",
+      "raw_format": "JPG",
+      "raw_width": 689,
+      "raw_height": 650,
+      "raw_bytes": 232904,
+      "web_asset": "maps/uh-1322.webp",
+      "web_format": "WEBP",
+      "web_width": 689,
+      "web_height": 650,
+      "web_bytes": 72270,
+      "thumb_asset": "maps/uh-1322-thumb.webp",
+      "thumb_bytes": 20630,
+      "savings_pct": 69.0
+    },
+    {
+      "id": "medieval-model",
+      "title": {
+        "cs": "Digitální model středověkého Hradiště",
+        "en": "Medieval Hradiště digital model"
+      },
+      "used_in": {
+        "cs": "Náhradní náhled 3D karty (Slovácké muzeum)",
+        "en": "Fallback poster for 3D card (Slovácko Museum)"
+      },
+      "notes": {
+        "cs": "Převedeno do WebP pro rychlé načtení v mobilním i tabletovém režimu.",
+        "en": "Converted to WebP for fast loading on phones and tablets."
+      },
+      "attribution": "Howard Percy — Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:UherskeHradisteMedievalTimesModel.jpg",
+      "raw_asset": "images/city-center/medieval-model.jpg",
+      "raw_format": "JPG",
+      "raw_width": 1280,
+      "raw_height": 688,
+      "raw_bytes": 224457,
+      "web_asset": "images/city-center/medieval-model.webp",
+      "web_format": "WEBP",
+      "web_width": 1280,
+      "web_height": 688,
+      "web_bytes": 127584,
+      "thumb_asset": "images/city-center/medieval-model-thumb.webp",
+      "thumb_bytes": 12774,
+      "savings_pct": 43.2
+    }
+  ]
+}
