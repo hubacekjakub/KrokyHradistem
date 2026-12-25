@@ -1,69 +1,52 @@
-# Deployment Runbook — KrokyHradistem
+# Deployment Runbook — KrokyHradistem (GitHub Pages)
 
-Two first-class deployment targets share one self-contained Rust + Preact container (`Dockerfile`).
+**Live URL:** `https://hubacekjakub.github.io/KrokyHradistem/`
 
----
-
-## Option A — Google Cloud Run (`europe-west1`, Recommended Free-Tier Demo)
-
-No local Docker required — Google Cloud Build compiles the `Dockerfile` directly from GitHub (`hubacekjakub/KrokyHradistem`) or via CLI:
-
-### 1. Continuous Deploy from GitHub (Cloud Console — 1 minute)
-1. Open [Google Cloud Run Console](https://console.cloud.google.com/run) → **Create Service**.
-2. Choose **Continuously deploy from a repository (Source or Function)** → connect **`hubacekjakub/KrokyHradistem`**, branch **`main`**, build type **`Dockerfile`**.
-3. Set:
-   - Region: **`europe-west1`**
-   - Memory: **`512 MiB`** *(Phase 1–2 FTS5-only uses `< 50 MB` RSS! Raise to `1 GiB` when enabling `ENABLE_ORT=true` in Phase 3)*
-   - Min instances: **`0`**, Max instances: **`1`** (stays cleanly inside the free monthly tier)
-   - Authentication: **Allow unauthenticated invocations**
-   - Startup probe: HTTP GET **`/readyz`** port `8080`
-   - Liveness probe: HTTP GET **`/healthz`** port `8080`
-
-### 2. CLI Deploy (if `gcloud` is installed)
-```bash
-gcloud run deploy kroky-hradistem \
-  --source . \
-  --region europe-west1 \
-  --allow-unauthenticated \
-  --memory 512Mi \
-  --min-instances 0 \
-  --max-instances 1 \
-  --port 8080
-```
+**Architecture:** Zero-backend static Progressive Web App (PWA) compiled at build time by `guide-validate` (Rust) + Vite (Preact/TypeScript) and published via GitHub Actions (`.github/workflows/pages.yml`).
 
 ---
 
-## Option B — VPS / Self-Hosted Production (`docker compose` + Caddy)
+## Automated Build & Deploy Pipeline
 
-```bash
-docker compose build && docker compose up -d
-curl -fsS http://127.0.0.1/healthz
-curl -fsS http://127.0.0.1/readyz
-curl -fsS http://127.0.0.1/api/compare
+Every push to `main` (plus a daily cron at `04:17 UTC` for event refreshes) runs:
+1. `cargo run -p guide-validate -- --export-static web/public` — validates schemas, CS/EN parity, DAG reachability, cue timings, landmark coordinates, and asset paths, then emits static JSON bundles under `web/public/data/` and copies `assets/` to `web/public/assets/`.
+2. `python3 tools/sync_events.py --out web/public/data/events.json` — merges curated `content/events/seed.json` with any comma-separated `.ics` URLs configured in the `EVENTS_ICS_URLS` repository variable/secret (gracefully falls back to seed data if unset or unreachable).
+3. `cargo test --workspace` & `cargo clippy --workspace --all-targets -- -D warnings`.
+4. `cd web && npm ci && npm run check && npm run test` — TypeScript strict check, timeline unit tests, and CS/EN `Recall@3 >= 0.85` search evaluation against `content/search_eval.json`.
+5. `VITE_BASE_PATH="/KrokyHradistem/" npm run build` — compiles the subpath-safe PWA bundle (`dist/`), copies `index.html` to `404.html`, and adds `.nojekyll`.
+6. `actions/deploy-pages@v4` publishes `web/dist` to GitHub Pages (HTTPS, Brotli/Gzip, HTTP `Range` `206` support via Fastly CDN).
+
+## Local Development
+
+```powershell
+# 1. Validate content & generate web/public/{data,assets}
+cargo run -p guide-validate -- --export-static web/public
+
+# 2. Run Rust & frontend checks
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cd web
+npm run check
+npm run test
+
+# 3. Start local Vite dev server (root base path '/')
+npm run dev
+
+# 4. Test exact GitHub Pages subpath build locally
+$env:VITE_BASE_PATH = '/KrokyHradistem/'
+npm run build
 ```
 
-Update `deploy/Caddyfile` (`:80` → your domain) for automatic Let's Encrypt HTTPS, `zstd`/`gzip`, and HTTP Range streaming.
+## Trade-Offs vs. Earlier Stateful Container Architecture
 
-### SQLite WAL Backup & Restore
-`guide_content.db` is immutable and rebuilt deterministically from `content/` + `assets/`. Only `events.db` is mutable:
+Moving from the original Rust `axum` + SQLite + Docker/Caddy design to **GitHub Pages Only** trades live server capabilities for **\$0 always-on hosting, zero maintenance, global CDN speed, and instant CI deployments**:
 
-```bash
-# Consistent online snapshot of WAL-mode SQLite
-docker exec kroky-guide-api sqlite3 /data/events.db ".backup '/tmp/events-backup.db'" 2>/dev/null \
-  || cp /var/lib/docker/volumes/*_events_data/_data/events.db ./events-backup.db
-
-# Restore (stop container, replace events.db, restart)
-docker compose stop guide-api
-cp ./events-backup.db /var/lib/docker/volumes/*_events_data/_data/events.db
-docker compose start guide-api
-```
-*(In Cloud Run scale-to-zero mode, `/tmp/krokyhradistem/events.db` automatically re-seeds idempotently from `content/events/seed.json` on cold start.)*
-
----
-
-## Health, Metrics & Security Headers
-- `GET /healthz` — Liveness probe (process alive, zero I/O). Also invoked by `guide-api --healthcheck`.
-- `GET /readyz` — Readiness / startup probe (verifies `guide_content.db` RO + `events.db` WAL).
-- `GET /metrics` — Prometheus exposition (`kroky_http_requests_total`, `kroky_search_requests_total`, `kroky_events_stored`, `kroky_events_last_sync_epoch`).
-- Compression: **Brotli (`br`) + Gzip** via `tower-http`.
-- Caching: `Cache-Control: public, max-age=31536000, immutable` on `/assets/*`, `ETag` + `304 Not Modified` on `/api/tours`, `/api/tours/{id}`, `/api/compare`, and `Server-Timing: fts5;dur=<ms>` on `POST /api/search`.
+| Capability | Previously (Rust `guide-api` + Docker) | Now (GitHub Pages Static PWA) |
+|---|---|---|
+| **Runtime Server & Ops** | `axum 0.8` container, Caddy TLS, `/healthz`, `/readyz`, `/metrics`, `Server-Timing` | **Removed** — served as static files from GitHub Pages CDN |
+| **Search** | SQLite FTS5 BM25 + optional server-side `ort` ONNX dense embeddings (RRF) | **Client-side diacritic-folded BM25** (`web/src/engine/search.ts`) over static `search_index.json` (no semantic vector embeddings) |
+| **City Events Sync** | Always-on background Rust task upserting `.ics` feeds into SQLite WAL | **Build-time / daily cron** GitHub Actions script (`tools/sync_events.py`) writing static `events.json` |
+| **Persistent State / Writes** | Writable `events.db` (SQLite WAL) for dynamic server-side updates | **Read-only static JSON** (no server-side mutations, forms, or user accounts) |
+| **HTTP Headers & Caching** | Custom `ETag`, `304`, `Cache-Control: immutable`, Brotli via `tower-http` | **GitHub Pages CDN defaults** (HTTPS, gzip/Brotli, HTTP `Range` `206` supported; custom headers cannot be overridden) |
+| **Routing** | Server SPA fallback for clean paths (`/compare`) | **Hash routing (`#/compare`)** + `404.html` fallback for subpath `/KrokyHradistem/` |
+| **Repository Visibility** | Could stay private | **Public** required for free GitHub Pages |

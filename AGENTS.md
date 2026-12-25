@@ -1,42 +1,40 @@
 ---
-description: Standing architecture, backend/container ops invariants, audio timeline rules, and bilingual ML guidelines for the Uherské Hradiště Virtual Guide.
+description: Standing architecture, static GitHub Pages deployment invariants, audio timeline rules, and bilingual content guidelines for the Uherské Hradiště Virtual Guide.
 ---
 
 # AGENTS.md — Uherské Hradiště Virtual Guide (Web & Tablets)
 
 ## Role & Deployment Identity
-Portfolio full-stack multimedia, local-AI, and backend-ops project built on a **Stateful Containerized Production Service** architecture:
-- **Always-On Rust Backend (`guide-api`):** Hardened multi-stage Docker container running `axum` + persistent **SQLite (WAL mode + FTS5)** + **server-side ONNX Runtime (`ort`)** hybrid search + a scheduled background `.ics`/JSON city-events sync worker + structured tracing, `/healthz`, `/readyz`, and `/metrics`.
-- **Reverse Proxy & TLS:** Deployed behind **Caddy** (automatic HTTPS, gzip/zstd, HTTP Range streaming for audio/media) via Docker Compose on a VPS or Fly.io with a persistent volume.
-- **Tablet-First PWA Frontend (`web/`):** Lightweight **Preact + Vite + TypeScript PWA** (deliberately distinct from a MapLibre/Three.js GIS app) featuring an interactive **Time-Layer Historical Map & Story Stage**, synchronized **Web Audio API** mixer, and Service Worker caching for smooth tablet browsing.
+Portfolio full-stack multimedia & data-pipeline project built on a **Zero-Backend Static PWA (GitHub Pages)** architecture:
+- **Build-Time Rust Validator & Exporter (`guide-validate`):** Validates JSON schemas, bilingual CS/EN parity, DAG reachability, cue timings, landmark coordinates, and asset integrity, then emits static JSON bundles + a compact search index (`web/public/data/`) and copies optimized media (`web/public/assets/`).
+- **Static Hosting & CDN:** Published directly to **GitHub Pages** via `.github/workflows/pages.yml` (automatic HTTPS, Brotli/Gzip, HTTP `Range` streaming for future audio, daily scheduled `.ics` event refresh via `tools/sync_events.py`).
+- **Tablet-First PWA Frontend (`web/`):** Lightweight **Preact + Vite + TypeScript PWA** featuring the **Kurátorský Atlas** interactive **Time-Layer Historical Map & Story Stage**, Lightroom-style `/compare` inspection view, client-side diacritic-folded BM25 search (`web/src/engine/search.ts`), synchronized **Web Audio API** mixer, and Service Worker caching.
 
 ## Hard Architectural Boundaries
-1. **Deliberately Distinct Visual Stack (No GIS/3D Clone):** Do **not** bolt on MapLibre GL JS + Three.js here. Build a custom lightweight **interactive 2D/2.5D illustrated & historical time-layer map** (Canvas/SVG pan-zoom stage with era-blending overlays: e.g., 1257 royal river island → ~1720 Baroque fortress → 20th-century historic center → today) paired with tactile "then vs. now" sliders and architectural cutaway diagrams.
-2. **Single Deterministic Playhead:** One pure-TypeScript timeline state machine drives narration audio, ambient soundscape ducking/crossfading, map pan/zoom & era-layer keyframes, active clickable transcript cues, and interactive hotspots. Seeking or switching story branches must keep every subsystem strictly in sync.
-3. **Server-Side Hybrid Search (`ort` + SQLite FTS5):** Never force tablets to download 100–300 MB ONNX models in the browser. Run **hybrid search** (SQLite FTS5 BM25 + dense vector similarity via `ort` Reciprocal Rank Fusion) on `guide-api`, returning verbatim grounded Czech/English excerpts and exact `(chapter_id, cue_id, timestamp_ms)` jump targets. No unconstrained LLM chatbot generation.
-4. **Offline Per-Cue Bilingual TTS Pipeline:** Never synthesize chapter audio on-the-fly in `guide-api`. Run an offline reproducible script (`tools/tts-gen/`) that generates Czech (`cs`) and English (`en`) narration **cue-by-cue** and stitches them with deterministic pauses via `ffmpeg`, emitting exact millisecond `cue_timings.json` (zero forced-alignment drift).
-5. **Real Background Event Ingestion:** Define a clean `EventSource` trait in `guide-api` with an `.ics` (iCalendar) / JSON feed ingester running on a scheduled background task, upserting into SQLite with idempotent deduplication—backed by curated seeded Uherské Hradiště seasonal events so the demo is always populated even if upstream feeds change.
-6. **Data-Driven Content Validation:** Zero hardcoded story text, coordinates, or timings in UI components. All tours, branches, bilingual strings, hotspots, and historical citations live under `content/` and must pass `guide-validate` in CI.
+1. **Deliberately Distinct Visual Stack (No GIS/3D Clone):** Do **not** bolt on MapLibre GL JS + Three.js city engines here. Build a custom lightweight **interactive 2D/2.5D illustrated & historical time-layer map** (pan-zoom stage with era-blending overlays: 1257 royal river island → ~1716 Baroque fortress → 1827 Imperial Cadastre → 1905 → today) paired with tactile "then vs. now" sliders, separate composable data layers, and lazy-loaded 3D hotspot embeds / Draco+WebP `.glb` scans.
+2. **Single Deterministic Playhead:** One pure-TypeScript timeline state machine (`web/src/engine/timeline.ts`) drives narration audio, ambient soundscape ducking/crossfading, map pan/zoom & era-layer keyframes, active clickable transcript cues, and interactive hotspots. Seeking or switching story branches must keep every subsystem strictly in sync.
+3. **Zero-Server Bilingual Search (No Browser ONNX Download):** Never force tablets to download 100–300 MB ONNX models in the browser. Use the build-time exported `search_index.json` + pure-TS diacritic-folded BM25 search with Czech inflection prefix matching (`web/src/engine/search.ts`), returning verbatim grounded Czech/English excerpts and exact `(stop_id, node_id, cue_id, timestamp_ms)` jump targets. No unconstrained LLM chatbot generation.
+4. **Offline Per-Cue Bilingual TTS Pipeline:** Generate Czech (`cs`) and English (`en`) narration **cue-by-cue** offline (`tools/tts-gen/`) and stitch with deterministic pauses via `ffmpeg`, emitting exact millisecond `cue_timings.json` (zero forced-alignment drift).
+5. **Scheduled Static Event Ingestion:** `tools/sync_events.py` merges curated seeded events (`content/events/seed.json`) with optional `.ics` feeds (`EVENTS_ICS_URLS`) during the GitHub Actions build and daily cron run, writing static `events.json` cleanly with graceful fallback if upstream feeds are unreachable.
+6. **Data-Driven Content Validation:** Zero hardcoded story text, coordinates, or timings in UI components. All tours, branches, bilingual strings, hotspots, landmarks, and historical citations live under `content/` and must pass `guide-validate` in CI.
+7. **Subpath-Safe Asset & Route URLs:** Always use `assetUrl(...)` / `dataUrl(...)` (derived from `import.meta.env.BASE_URL`) and hash routing (`#/compare`) so the app works identically at `/` locally and at `/KrokyHradistem/` on GitHub Pages.
 
-## Pinned Stack & API Rules (Dec 2026)
-- **Rust Backend:** `axum = "0.8.9"` (`/{param}` syntax, MSRV 1.80+), `tokio` (with graceful `SIGTERM` shutdown), `sqlx` (SQLite with WAL mode & FTS5 migrations), `tracing` + `tracing-subscriber` (JSON logs), `tower-http`, `schemars`.
-- **Rust ONNX Runtime (`ort`):** Pin `ort = "=2.0.0-rc.15"` (**requires Rust MSRV 1.92.0+**). Global environments are removed since `rc.14` — always create `let env = ort::init().build()?;` and pass `&env` into `Session::builder(&env)?`. Never store environments or sessions in global statics.
-- **Frontend:** Preact + Vite + TypeScript + `vite-plugin-pwa` (Service Worker caching for shell & visited chapters). Zero heavyweight UI frameworks.
+## Pinned Stack
+- **Build-Time Rust CLI:** Rust edition 2024 (`1.92+`), `clap`, `serde`, `serde_json`, `schemars`, `anyhow` (`crates/guide-common`, `crates/guide-validate`).
+- **Frontend:** Preact + Vite 6 + TypeScript + `vite-plugin-pwa` + Vitest. Zero heavyweight UI frameworks.
+- **Asset Pipelines:** `tools/optimize_assets.py` (Pillow WebP + thumbs + `compare_manifest.json`), `tools/mesh-prep/` (headless Blender Draco/WebP `.glb`), `tools/sync_events.py` (stdlib `.ics` event merger).
 
 ## Small Hugging Face Models & Compliance Rules
-- **Bilingual CS/EN Semantic Search (`guide-api` via `ort`):** Default to `onnx-community/embeddinggemma-300m-ONNX` (`q8` quantization, Matryoshka 256d — **never `fp16`**) or `intfloat/multilingual-e5-small` (MIT, smaller RAM footprint for 512 MB–1 GB VPS/Fly containers). Measure cold-start time and RSS memory in Docker!
-- **Bilingual CS/EN Offline Voiceover (`tools/tts-gen/`):** Use **`Supertone/supertonic-3`** (99M ONNX Runtime, CPU-friendly, supports Czech `cs` and English `en`). **Mandatory license compliance:** BigScience **OpenRAIL-M** requires clear UI and `CREDITS.md` disclosure of machine-generated audio and adherence to use restrictions. *(Note: `Kokoro-82M` does not support Czech.)*
-- **Historical & Media Attribution:** Record exact sources for historical facts (e.g., Uherské Hradiště municipal GIS *Stavebně-historický průzkum*, Moravské zemské muzeum / Slovácké muzeum references) and verify licenses on any archival photos or maps in `CREDITS.md`.
+- **Bilingual CS/EN Offline Voiceover (`tools/tts-gen/`):** Planned **`Supertone/supertonic-3`** (99M ONNX Runtime, CPU-friendly, supports Czech `cs` and English `en`). **Mandatory license compliance:** BigScience **OpenRAIL-M** requires clear UI and `CREDITS.md` disclosure of machine-generated audio and adherence to use restrictions. *(Note: `Kokoro-82M` does not support Czech.)*
+- **Historical & Media Attribution:** Record exact sources for historical facts (e.g., Uherské Hradiště municipal GIS *Stavebně-historický průzkum*, Moravské zemské muzeum / Slovácké muzeum references) and verify licenses on any archival photos, maps, or Sketchfab embeds in `CREDITS.md`.
 
-## Tablet, Accessibility & Ops Invariants
-- Explicit touch gesture arbitration between pan/zoom map canvas and scrollable narrative drawers (landscape split-pane vs. portrait bottom-sheet).
+## Tablet & Accessibility Invariants
+- Explicit touch gesture arbitration between pan/zoom map canvas and scrollable narrative drawers (landscape split-pane vs. portrait 3-snap bottom sheet).
 - Explicit user gesture to unlock Web Audio; resilient pause/resume across tab backgrounding and buffering.
 - Clickable synchronized transcript, keyboard navigation, and `prefers-reduced-motion` crossfade mode.
-- Production container must run as a **non-root user**, include a Docker `HEALTHCHECK` against `/healthz`, separate liveness (`/healthz`) from readiness (`/readyz` verifying SQLite + ONNX session loaded), and document SQLite backup/restore in `docs/DEPLOY.md`.
 
 ## Verification Commands (Keep Green)
-- `cargo run -p guide-validate` (fails on broken assets, orphan branch nodes, missing CS/EN keys, or cue/keyframe timing errors)
-- `cargo test --workspace` (timeline/API tests, SQLite FTS5 + vector RRF hybrid search recall on CS/EN eval set, `.ics` idempotent upsert tests)
+- `cargo run -p guide-validate -- --export-static web/public` (fails on broken assets, orphan branch nodes, missing CS/EN keys, or cue/keyframe timing errors)
+- `cargo test --workspace` (DAG, timings, localization, search helpers, and static bundle export tests)
 - `cargo clippy --workspace --all-targets -- -D warnings`
 - `cd web && npm run check && npm run test && npm run build`
-- `docker compose build && docker compose up -d` followed by automated smoke test hitting `/healthz`, `/readyz`, `/api/tours`, `/api/events`, and `POST /api/search`.
