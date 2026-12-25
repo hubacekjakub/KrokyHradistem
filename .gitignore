@@ -18,7 +18,7 @@ tools/**/__pycache__/
 data/*.db
 data/*.db-shm
 data/*.db-wal
-models/
+/models/
 *.onnx
 
 # Environment & secrets
